@@ -1,0 +1,217 @@
+# MUST Fixed Asset Register (Android)
+
+A native Android app for **Malawi University of Science and Technology (MUST)** staff to **audit** and **register** the university's fixed assets by scanning their barcode tags.
+
+- **Audit:** scan the tag on an asset to pull up its record and confirm it's physically there.
+- **Register:** record a new asset (name, category, location, ownership, purchase details), then scan a fresh tag to link it.
+
+It's the mobile companion to the university's Laravel facilities-management system. Right now it's a **working prototype**: real camera scanning, but sample data held in memory (see [Current status](#current-status)).
+
+---
+
+## Contents
+
+- [Features](#features)
+- [Screens and flow](#screens-and-flow)
+- [Tech stack](#tech-stack)
+- [Getting started](#getting-started)
+- [Sample login and test data](#sample-login-and-test-data)
+- [Project structure](#project-structure)
+- [How it works](#how-it-works)
+- [Connecting to the Laravel backend](#connecting-to-the-laravel-backend)
+- [Design system](#design-system)
+- [Current status](#current-status)
+- [Changelog](#changelog)
+
+---
+
+## Features
+
+- **Live barcode and QR scanning** with the phone's back camera (Google ML Kit, on-device, works offline), with a torch toggle.
+- **Manual code entry** when a tag is damaged or won't scan.
+- **Audit an asset:** see its category, location, department, custodian, serial number, tag, purchase date, cost (MWK), when it was registered and by whom, and when it was last audited. One tap records it as present today.
+- **Register an asset:** a validated form, then a tag scan. The app refuses a tag that's already linked to another asset.
+- **Clear outcomes:** "Item not found", "Tag already in use" and "Tag captured" sheets, plus confirmation messages after an audit or registration.
+- **Staff sign-in** with a staff ID and password. Home greets the signed-in user by first name.
+- **MUST branding:** the university crest on the Welcome and Sign In screens.
+- **Accessible:** screen-reader labels and headings, layouts that scroll on small screens and with large system fonts, portrait only.
+
+## Screens and flow
+
+```
+Welcome ──► Sign In ──► Home ──┬──► Audit scan ──► Asset found ──► (Confirm present)
+                               │          └──► Item not found / Enter code
+                               │
+                               └──► Register: Details ──► Scan tag ──► Tag captured ──► (Register) ──► Home
+                                                               └──► Tag already in use / Enter code
+```
+
+| Screen | File | What it does |
+|---|---|---|
+| Welcome | `ui/screens/WelcomeScreen.kt` | Hero photo, MUST crest and app name, what the app does, "Sign in to get started". |
+| Sign In | `ui/screens/SignInScreen.kt` | MUST crest, staff ID and password, inline errors, show/hide password. |
+| Home | `ui/screens/HomeScreen.kt` | "Hi *first name*, what are you doing today?", **Audit** and **Register** cards, sign out. |
+| Audit scan | `ui/screens/AuditScanScreen.kt` | Camera scanner. Looks the code up on the register; "Item not found" sheet if there's no match. |
+| Asset found | `ui/screens/AssetFoundScreen.kt` | The asset's full record and audit status ("Never audited", "Audited today", "Audited *date*"); "Confirm asset is present". |
+| Register: details | `ui/screens/RegisterDetailsScreen.kt` | Asset, Location, Ownership and Purchase sections; required fields are checked when you press "Next: scan barcode". |
+| Register: scan tag | `ui/screens/RegisterScanScreen.kt` | Scans the new tag; shows a summary to confirm, or "Tag already in use". |
+
+The Android back button goes back one screen, or closes an open sheet first.
+
+## Tech stack
+
+| | |
+|---|---|
+| Language | Kotlin |
+| UI | Jetpack Compose, Material 3 (Compose BOM 2026.02.01) |
+| Camera | CameraX 1.6.2 (`camera2`, `lifecycle`, `view`) |
+| Barcode decoding | Google ML Kit Barcode Scanning 17.3.0 |
+| State | `androidx.lifecycle` ViewModel + Compose state |
+| Build | Gradle (Kotlin DSL), Android Gradle Plugin 9.5.1, Kotlin 2.2.10, version catalog in `gradle/libs.versions.toml` |
+| SDK levels | `minSdk` 26 (Android 8.0), `targetSdk` / `compileSdk` 37 |
+| Package | `mw.ac.must.fixedassets` |
+
+Permissions: **CAMERA** only, asked the first time a scanner opens. The camera is marked optional, so the app installs on devices without one (manual entry still works).
+
+## Getting started
+
+### Requirements
+
+- Android Studio (recent stable; the project uses AGP 9.5) with its bundled JDK
+- Android SDK 37
+- A phone with **USB debugging** on, or an emulator. Scanning real tags needs a real phone's camera.
+
+### Run it
+
+1. Clone the repo:
+   ```bash
+   git clone https://github.com/Tama011-Tc/must-fixed-assets-android.git
+   ```
+2. Open the folder in Android Studio and let Gradle sync.
+3. Pick your phone or emulator and press **Run** ▶.
+
+From the command line:
+
+```bash
+./gradlew :app:assembleDebug        # build app/build/outputs/apk/debug/app-debug.apk
+./gradlew :app:installDebug         # build and install on the connected device
+```
+
+On Windows use `gradlew.bat`. If Gradle can't find Java, point `JAVA_HOME` at Android Studio's bundled JDK (e.g. `C:\Program Files\Android\Android Studio\jbr`).
+
+### Previews
+
+`ui/Previews.kt` has Compose previews of every screen (open it in Android Studio and use the Split/Design view). The camera shows as a dark placeholder in previews.
+
+## Sample login and test data
+
+**Login:** staff ID `MUST001`, password `audit123` (Tamani Chinyengo).
+
+These are prototype values in `data/SampleData.kt`, not real accounts.
+
+**Assets on the sample register:**
+
+| Tag | Asset | Location |
+|---|---|---|
+| `FA-000118` | Dell Latitude 5440 laptop | Room 105, MIT Block |
+| `FA-000231` | Executive desk, oak | Room 210, Administration Block |
+| `999000` | Printer | 24, Administration Block |
+
+**To try the flows**, type these with "Enter code manually" or print them as barcodes:
+
+- Audit `FA-000118` → asset found.
+- Audit `FA-999999` → item not found.
+- Register with tag `FA-000232` → captured (new tag).
+- Register with tag `FA-000231` → tag already in use.
+
+The sample data also lists the dropdown options: categories and sub-categories, sites (Ndata Campus – Thyolo, Staff Housing – Ndata) and their buildings, departments, and conditions (New, Good, Fair, Poor).
+
+Data lives in memory: **anything you audit or register is lost when the app is closed.**
+
+## Project structure
+
+```
+app/src/main/
+├── AndroidManifest.xml              Camera permission, portrait MainActivity
+├── java/mw/ac/must/fixedassets/
+│   ├── MainActivity.kt              Edge-to-edge entry point; hosts the Compose app
+│   ├── AppViewModel.kt              Screens, back stack, signed-in user, audit/register actions
+│   ├── data/
+│   │   ├── Models.kt                StaffUser, Asset, PrototypeTag
+│   │   ├── Repositories.kt          AssetRepository + AuthService interfaces and in-memory versions
+│   │   ├── RegisterDraft.kt         Register form state and validation
+│   │   └── SampleData.kt            Sample login, assets, categories, sites, departments
+│   └── ui/
+│       ├── FixedAssetApp.kt         Picks the screen for the current state; snackbar; back handling
+│       ├── Formats.kt               Dates ("20 Nov 2026") and money ("MWK 1,250,000")
+│       ├── Previews.kt              Compose previews of every screen
+│       ├── components/
+│       │   ├── CameraBarcodeScanner.kt  CameraX preview + ML Kit analysis, permission prompt, torch
+│       │   ├── Scanner.kt               Shared dark scanner layout and viewfinder
+│       │   ├── Sheets.kt                Bottom sheets (enter code, problem, captured)
+│       │   └── Components.kt            Buttons, fields, top bar, detail rows, chips, etc.
+│       ├── icons/AppIcons.kt        Vector icons
+│       ├── screens/                 One file per screen (see table above)
+│       └── theme/                   Colours (AppColors), typography, theme
+└── res/
+    ├── drawable-nodpi/must_crest.webp   MUST crest
+    ├── drawable-nodpi/welcome_hero.jpg  Welcome screen photo
+    └── values/                          App name, theme
+```
+
+## How it works
+
+- **Navigation** is a simple back stack in `AppViewModel` (a list of `Screen` objects) rather than the Navigation library. `navigate()` pushes, `back()` pops, `resetTo()` clears (used after sign-in, sign-out and registering). `FixedAssetApp` cross-fades between screens.
+- **Data access** goes through two interfaces in `data/Repositories.kt`:
+  - `AuthService.signIn(staffId, password)` returns a `StaffUser` or `null`.
+  - `AssetRepository`: `assets`, `find(code)`, `add(asset)`, `markAudited(tag, date, by)`.
+
+  The screens only talk to `AppViewModel`, which only talks to these interfaces, so swapping the sample implementations for real ones doesn't touch the UI.
+- **Tag codes** are compared trimmed and upper-cased, so `fa-000118` matches `FA-000118`.
+- **Scanning:** `CameraBarcodeScanner` runs ML Kit on each camera frame (keeping only the latest frame) and reports a decoded code once. The same code isn't reported again within 2 seconds, so a "not found" result doesn't loop.
+- **The register form** (`RegisterDraft`) lives in the ViewModel, so it survives going to the scanner and back. Choosing a new category clears the sub-category; choosing a new site clears the building. Errors only show after the first "Next" press.
+- **Auditing** sets `lastAuditedOn` to today and `lastAuditedBy` to the signed-in user. **Registering** stamps `registeredOn` and `registeredBy` the same way.
+
+## Connecting to the Laravel backend
+
+The app is designed to plug into the facilities-management Laravel system. To go live:
+
+1. Write an `AuthService` that calls the backend's login endpoint (and keeps the token securely).
+2. Write an `AssetRepository` that reads and writes assets through the API: lookup by tag, create, record audit.
+3. Load the dropdown lists (categories → `asset_category`, sites/buildings/rooms, departments) from the API instead of `SampleData`.
+4. Pass the new implementations into `AppViewModel(repository = …, auth = …)`.
+5. Add the `INTERNET` permission to the manifest, plus loading and offline/error states on the screens.
+
+## Design system
+
+- Colours are in `ui/theme/Color.kt` (`AppColors`). The primary MUST green is `#0F5C4D`; the scanner screens have their own dark palette.
+- Screens are built from shared components in `ui/components/Components.kt` (`PrimaryButton`, `LabeledField`, `AppTopBar`, `DetailRow`, `StatusChip`, …). Reuse these for new screens.
+- The layouts follow the "MOBILE APP AUDIT AND REG" Figma design.
+- Light theme only for now.
+
+## Current status
+
+**Working:** every screen and flow above, live camera scanning, manual entry, validation, MUST branding.
+
+**Not done yet:**
+
+- Real login and asset data from the Laravel API (sample data in memory only, so nothing is saved between launches).
+- Offline storage and sync.
+- Dark mode.
+- Automated tests (only the Android Studio template test exists).
+- Release signing and a Play Store / internal distribution build.
+
+## Changelog
+
+Newest first. This section is updated every time the project changes.
+
+### 2026-11-20
+- **Welcome:** MUST crest beside "Fixed Asset Register" on a light pill so the name stays readable over the photo. The photo now takes a share of the screen height and the text scrolls above a pinned "Sign in" button, so nothing is cut off on small screens or with large fonts. Headings are announced to screen readers.
+- **Sign In:** MUST crest replaces the generic green logo.
+- **Home:** removed the "Assets on the register" / "Last registered" section at the bottom.
+- **Sample account:** `MUST001` is now Tamani Chinyengo (Home says "Hi Tamani").
+- Added this README and published the project to GitHub.
+- Earlier the same day: fixed scanner UI bugs on the Audit and Register scan screens.
+
+### 2026-11-18
+- First version: all screens, CameraX + ML Kit barcode scanning, sample data.
