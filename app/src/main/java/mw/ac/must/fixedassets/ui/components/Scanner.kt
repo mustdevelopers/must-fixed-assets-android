@@ -63,7 +63,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import mw.ac.must.fixedassets.data.PrototypeTag
 import mw.ac.must.fixedassets.ui.icons.AppIcons
 import mw.ac.must.fixedassets.ui.theme.AppColors
 import mw.ac.must.fixedassets.ui.theme.MonoFamily
@@ -71,9 +70,8 @@ import mw.ac.must.fixedassets.ui.theme.MonoFamily
 enum class FrameTone { Idle, Error, Success }
 
 /**
- * The dark scanner screen shared by Audit and Register.
- * Until the camera is wired up, the chips choose which tag is "in front of the camera"
- * and tapping the viewfinder scans it, exactly as in the prototype.
+ * The dark scanner screen shared by Audit and Register: live camera scanning,
+ * plus "Enter code manually" for tags that won't scan.
  */
 @Composable
 fun ScannerLayout(
@@ -82,11 +80,7 @@ fun ScannerLayout(
     tone: FrameTone,
     scanning: Boolean,
     onBack: () -> Unit,
-    onScan: () -> Unit,
     onManualEntry: () -> Unit,
-    tags: List<PrototypeTag> = emptyList(),
-    selectedTag: Int = 0,
-    onSelectTag: (Int) -> Unit = {},
     onBarcodeScanned: ((String) -> Unit)? = null,
     stepLabel: String? = null,
     header: (@Composable () -> Unit)? = null,
@@ -144,17 +138,11 @@ fun ScannerLayout(
             Column(
                 Modifier
                     .weight(1f)
-                    .fillMaxWidth()
-                    .clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null,
-                        onClickLabel = "Scan tag",
-                        onClick = onScan,
-                    ),
+                    .fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,
             ) {
-                ScannerViewfinder(tone = tone, tagCode = tags.getOrNull(selectedTag)?.code.orEmpty())
+                ScannerViewfinder(tone = tone)
                 Spacer(Modifier.height(36.dp))
                 Text(
                     if (scanning) "Scanning…" else hint,
@@ -167,25 +155,6 @@ fun ScannerLayout(
             }
 
             Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp)) {
-                if (tags.isNotEmpty()) {
-                    Text(
-                        "Prototype: choose which tag is in front of the camera",
-                        color = AppColors.ScannerMuted,
-                        fontSize = 12.sp,
-                        modifier = Modifier.padding(bottom = 10.dp),
-                    )
-                    Row(
-                        Modifier
-                            .fillMaxWidth()
-                            .horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        tags.forEachIndexed { index, tag ->
-                            PrototypeTagChip(tag = tag, selected = index == selectedTag, onClick = { onSelectTag(index) })
-                        }
-                    }
-                    Spacer(Modifier.height(16.dp))
-                }
                 OutlineActionButton(
                     text = "Enter code manually",
                     onClick = onManualEntry,
@@ -199,29 +168,7 @@ fun ScannerLayout(
 }
 
 @Composable
-private fun PrototypeTagChip(tag: PrototypeTag, selected: Boolean, onClick: () -> Unit) {
-    val fg = if (selected) AppColors.Ink else AppColors.ScannerText
-    Box(
-        Modifier
-            .clip(RoundedCornerShape(8.dp))
-            .background(if (selected) Color.White else AppColors.ScannerChip)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 10.dp),
-    ) {
-        Text(
-            buildAnnotatedString {
-                withStyle(SpanStyle(fontFamily = MonoFamily, fontWeight = FontWeight.Medium)) { append(tag.code) }
-                if (tag.note != null) append(" · ${tag.note}")
-            },
-            color = fg,
-            fontSize = 14.sp,
-            maxLines = 1,
-        )
-    }
-}
-
-@Composable
-fun ScannerViewfinder(tone: FrameTone, tagCode: String, modifier: Modifier = Modifier) {
+fun ScannerViewfinder(tone: FrameTone, modifier: Modifier = Modifier) {
     val frameColor = when (tone) {
         FrameTone.Idle -> Color.White
         FrameTone.Error -> AppColors.ErrorFrame
@@ -237,12 +184,8 @@ fun ScannerViewfinder(tone: FrameTone, tagCode: String, modifier: Modifier = Mod
         ),
         label = "scan-line-progress",
     )
-    val isEditMode = LocalInspectionMode.current
     Box(modifier.size(width = 290.dp, height = 156.dp), contentAlignment = Alignment.Center) {
         Canvas(Modifier.size(width = 290.dp, height = 156.dp)) { drawFrameCorners(frameColor) }
-        if (isEditMode && tagCode.isNotEmpty()) {
-            BarcodeTag(code = tagCode, modifier = Modifier.size(width = 228.dp, height = 62.dp))
-        }
         if (tone == FrameTone.Idle) {
             Canvas(Modifier.size(width = 290.dp, height = 156.dp)) {
                 val y = size.height * progress
@@ -275,36 +218,6 @@ private fun DrawScope.drawFrameCorners(color: Color) {
     withTransform({ scale(scaleX = -1f, scaleY = 1f, pivot = pivot) }) { drawPath(corner, color, style = style) }
     withTransform({ scale(scaleX = 1f, scaleY = -1f, pivot = pivot) }) { drawPath(corner, color, style = style) }
     withTransform({ scale(scaleX = -1f, scaleY = -1f, pivot = pivot) }) { drawPath(corner, color, style = style) }
-}
-
-/** A printed asset tag with a barcode drawn from its code (same code, same bars). */
-@Composable
-fun BarcodeTag(code: String, modifier: Modifier = Modifier) {
-    val bars = remember(code) {
-        val random = java.util.Random(code.hashCode().toLong())
-        List(30) { (1 + random.nextInt(3)) to (1 + random.nextInt(2)) }
-    }
-    Canvas(
-        modifier
-            .clip(RoundedCornerShape(6.dp))
-            .background(AppColors.TagLight),
-    ) {
-        val left = 10.dp.toPx()
-        val right = size.width * 0.66f
-        val top = 8.dp.toPx()
-        val bottom = size.height - 8.dp.toPx()
-        val units = bars.sumOf { it.first + it.second }.toFloat()
-        val unit = (right - left) / units
-        var x = left
-        bars.forEach { (bar, gap) ->
-            drawRect(
-                color = AppColors.ScannerBg,
-                topLeft = Offset(x, top),
-                size = Size(bar * unit, bottom - top),
-            )
-            x += (bar + gap) * unit
-        }
-    }
 }
 
 // ---------------------------------------------------------------------------------------------

@@ -15,7 +15,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.sp
 import mw.ac.must.fixedassets.data.Asset
 import mw.ac.must.fixedassets.data.RegisterDraft
-import mw.ac.must.fixedassets.data.SampleData
 import mw.ac.must.fixedassets.ui.components.CapturedSheet
 import mw.ac.must.fixedassets.ui.components.CodeEntrySheet
 import mw.ac.must.fixedassets.ui.components.DetailRow
@@ -39,8 +38,6 @@ fun RegisterScanScreen(
     onBack: () -> Unit,
     onConfirm: (tag: String) -> Unit,
 ) {
-    val tags = SampleData.registerPrototypeTags
-    var selectedTag by remember { mutableIntStateOf(0) }
     var sheet by remember { mutableStateOf<RegisterSheet?>(null) }
     var scanning by remember { mutableStateOf(false) }
 
@@ -85,10 +82,7 @@ fun RegisterScanScreen(
                 )
             }
         },
-        hint = "Stick the tag on the asset, frame it, then tap to scan",
-        tags = tags,
-        selectedTag = selectedTag,
-        onSelectTag = { selectedTag = it },
+        hint = "Stick the tag on the asset, then hold it inside the frame",
         tone = when (sheet) {
             is RegisterSheet.Captured -> FrameTone.Success
             is RegisterSheet.AlreadyUsed -> FrameTone.Error
@@ -96,7 +90,6 @@ fun RegisterScanScreen(
         },
         scanning = scanning,
         onBack = onBack,
-        onScan = { handleScan(tags[selectedTag].code) },
         onBarcodeScanned = { code -> handleScan(code) },
         onManualEntry = { sheet = RegisterSheet.ManualEntry },
     ) {

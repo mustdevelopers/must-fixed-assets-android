@@ -135,14 +135,16 @@ fun AssetFoundScreen(
                     DetailRow("Asset tag", asset.tag, mono = true),
                 ),
             )
-            Spacer(Modifier.height(24.dp))
-            DetailSection(
-                title = "Financial",
-                rows = listOf(
-                    DetailRow("Purchase date", Formats.date(asset.purchaseDate)),
-                    DetailRow("Cost", Formats.money(asset.cost)),
-                ),
-            )
+            if (asset.purchaseDate != null || asset.cost != null) {
+                Spacer(Modifier.height(24.dp))
+                DetailSection(
+                    title = "Financial",
+                    rows = listOf(
+                        DetailRow("Purchase date", asset.purchaseDate?.let { Formats.date(it) } ?: "—"),
+                        DetailRow("Cost", asset.cost?.let { Formats.money(it) } ?: "—"),
+                    ),
+                )
+            }
             Spacer(Modifier.height(24.dp))
             DetailSection(
                 title = "Record",

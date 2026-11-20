@@ -54,7 +54,6 @@ fun AuditScanScreen(
         tone = if (sheet is AuditSheet.NotFound) FrameTone.Error else FrameTone.Idle,
         scanning = scanning,
         onBack = onBack,
-        onScan = {},
         onBarcodeScanned = { code -> handleScan(code) },
         onManualEntry = { sheet = AuditSheet.ManualEntry },
     ) {

@@ -39,7 +39,6 @@ private const val H = 844
 private val sampleUser = StaffUser(staffId = "MUST001", name = "Tamani Chinyengo")
 
 private fun sampleDraft() = RegisterDraft().apply {
-    name = "pRINTER"
     selectCategory("ICT Equipment")
     subcategory = "Desktop"
     selectSite("Ndata Campus – Thyolo")
@@ -169,14 +168,10 @@ private fun ScannerSheetPreview(tone: FrameTone, title: String, sheet: @Composab
     Box(Modifier.fillMaxSize()) {
         ScannerLayout(
             title = title,
-            hint = "Point the camera at the asset tag, then tap to scan",
-            tags = SampleData.auditPrototypeTags,
-            selectedTag = 0,
-            onSelectTag = {},
+            hint = "Point the camera at the asset tag",
             tone = tone,
             scanning = false,
             onBack = {},
-            onScan = {},
             onManualEntry = {},
         ) {
             SheetHost(sheet = Unit, onDismiss = {}) { sheet() }

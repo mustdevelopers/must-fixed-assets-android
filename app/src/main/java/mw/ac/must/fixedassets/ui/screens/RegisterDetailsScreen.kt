@@ -28,10 +28,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import mw.ac.must.fixedassets.data.RegisterDraft
 import mw.ac.must.fixedassets.data.SampleData
-import mw.ac.must.fixedassets.ui.CURRENCY
 import mw.ac.must.fixedassets.ui.components.AppTextField
 import mw.ac.must.fixedassets.ui.components.AppTopBar
-import mw.ac.must.fixedassets.ui.components.DateField
 import mw.ac.must.fixedassets.ui.components.LabeledField
 import mw.ac.must.fixedassets.ui.components.PrimaryButton
 import mw.ac.must.fixedassets.ui.components.SelectField
@@ -72,18 +70,6 @@ fun RegisterDetailsScreen(
                 .padding(start = 20.dp, end = 20.dp, bottom = 24.dp),
         ) {
             FormSection("Asset") {
-                LabeledField(label = "Asset name", required = true, error = draft.nameError.takeIf { show }) {
-                    AppTextField(
-                        value = draft.name,
-                        onValueChange = { draft.name = it },
-                        placeholder = "e.g. Executive desk, oak",
-                        isError = show && draft.nameError != null,
-                        keyboardOptions = KeyboardOptions(
-                            capitalization = KeyboardCapitalization.Sentences,
-                            imeAction = ImeAction.Next,
-                        ),
-                    )
-                }
                 LabeledField(label = "Category", required = true, error = draft.categoryError.takeIf { show }) {
                     SelectField(
                         value = draft.category,
@@ -133,14 +119,29 @@ fun RegisterDetailsScreen(
                     )
                 }
                 LabeledField(label = "Building", required = true, error = draft.buildingError.takeIf { show }) {
-                    SelectField(
-                        value = draft.building,
-                        options = SampleData.sites[draft.site].orEmpty(),
-                        onSelect = { draft.building = it },
-                        enabled = draft.site.isNotEmpty(),
-                        placeholder = if (draft.site.isEmpty()) "Choose a site first" else "",
-                        isError = show && draft.buildingError != null,
-                    )
+                    val buildings = SampleData.sites[draft.site].orEmpty()
+                    if (draft.site.isNotEmpty() && buildings.isEmpty()) {
+                        // No building list for this campus yet: type it in.
+                        AppTextField(
+                            value = draft.building,
+                            onValueChange = { draft.building = it },
+                            placeholder = "Type the building name",
+                            isError = show && draft.buildingError != null,
+                            keyboardOptions = KeyboardOptions(
+                                capitalization = KeyboardCapitalization.Words,
+                                imeAction = ImeAction.Next,
+                            ),
+                        )
+                    } else {
+                        SelectField(
+                            value = draft.building,
+                            options = buildings,
+                            onSelect = { draft.building = it },
+                            enabled = draft.site.isNotEmpty(),
+                            placeholder = if (draft.site.isEmpty()) "Choose a site first" else "",
+                            isError = show && draft.buildingError != null,
+                        )
+                    }
                 }
                 LabeledField(label = "Floor / room") {
                     AppTextField(
@@ -171,40 +172,9 @@ fun RegisterDetailsScreen(
                         placeholder = "Person responsible",
                         keyboardOptions = KeyboardOptions(
                             capitalization = KeyboardCapitalization.Words,
-                            imeAction = ImeAction.Next,
+                            imeAction = ImeAction.Done,
                         ),
                     )
-                }
-            }
-
-            FormSection("Purchase") {
-                Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.Top) {
-                    LabeledField(
-                        label = "Purchase date",
-                        required = true,
-                        error = draft.purchaseDateError.takeIf { show },
-                        modifier = Modifier.weight(1f),
-                    ) {
-                        DateField(
-                            value = draft.purchaseDate,
-                            onChange = { draft.purchaseDate = it },
-                            isError = show && draft.purchaseDateError != null,
-                        )
-                    }
-                    LabeledField(
-                        label = "Cost ($CURRENCY)",
-                        required = true,
-                        error = draft.costError.takeIf { show },
-                        modifier = Modifier.weight(1f),
-                    ) {
-                        AppTextField(
-                            value = draft.cost,
-                            onValueChange = { value -> draft.cost = value.filter { it.isDigit() }.take(12) },
-                            placeholder = "0",
-                            isError = show && draft.costError != null,
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
-                        )
-                    }
                 }
             }
         }

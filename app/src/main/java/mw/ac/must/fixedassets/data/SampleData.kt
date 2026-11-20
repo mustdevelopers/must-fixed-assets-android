@@ -22,13 +22,33 @@ object SampleData {
         "Vehicles" to listOf("Saloon", "Pick-up", "Bus"),
     )
 
-    /** Site -> buildings. */
+    /**
+     * MUST campuses -> buildings. A campus with an empty list has no building list yet,
+     * so the Register form lets the user type the building name instead.
+     */
     val sites: Map<String, List<String>> = linkedMapOf(
         "Ndata Campus – Thyolo" to listOf(
-            "Administration Block", "Library", "MIT Block", "NSCES Block", "AMS Block",
-            "BISCH Block", "Science Laboratory", "Lecture Theatres", "Student Hostels",
+            "Administration Block",
+            "Library",
+            "Cafeteria",
+            "Classes Block A",
+            "Classes Block B",
+            "Classes Block C",
+            "Classes Block D",
+            "Workshop (Ceramics and Engineering)",
+            "Residence Hall 1",
+            "Residence Hall 2",
+            "Residence Hall 3",
+            "Residence Hall 4",
+            "Residence Hall 5",
+            "Residence Hall 6",
+            "Residence Hall 7",
+            "Residence Hall 8",
+            "Chinese Camp Residence",
         ),
-        "Staff Housing – Ndata" to listOf("Staff Houses"),
+        "BT City Campus – Blantyre" to emptyList(),
+        "Chigumula Campus – Blantyre" to emptyList(),
+        "Nathenje Campus – Lilongwe" to emptyList(),
     )
 
     val departments: List<String> = listOf(
@@ -65,7 +85,7 @@ object SampleData {
             category = "ICT Equipment",
             subcategory = "Laptop",
             room = "Room 105",
-            building = "MIT Block",
+            building = "Classes Block A",
             site = "Ndata Campus – Thyolo",
             department = "Finance",
             custodian = "Chikondi Banda",
@@ -95,19 +115,5 @@ object SampleData {
             registeredOn = LocalDate.of(2026, 11, 17),
             registeredBy = "Tamani Chinyengo",
         ),
-    )
-
-    /** Tags offered on the Audit scanner: three on the register, one that is not. */
-    val auditPrototypeTags: List<PrototypeTag> = listOf(
-        PrototypeTag("FA-000231"),
-        PrototypeTag("FA-000118"),
-        PrototypeTag("999000"),
-        PrototypeTag("FA-999999"),
-    )
-
-    /** Tags offered on the Register scanner: a fresh tag and one already in use. */
-    val registerPrototypeTags: List<PrototypeTag> = listOf(
-        PrototypeTag("FA-000232", "new tag"),
-        PrototypeTag("FA-000231", "already used"),
     )
 }

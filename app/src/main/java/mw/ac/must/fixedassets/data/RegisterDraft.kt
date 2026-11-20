@@ -7,7 +7,6 @@ import java.time.LocalDate
 
 /** The Register > Details form. Kept in the ViewModel so it survives going to the scanner and back. */
 class RegisterDraft {
-    var name by mutableStateOf("")
     var category by mutableStateOf("")
         private set
     var subcategory by mutableStateOf("")
@@ -19,8 +18,6 @@ class RegisterDraft {
     var room by mutableStateOf("")
     var department by mutableStateOf("")
     var custodian by mutableStateOf("")
-    var purchaseDate by mutableStateOf<LocalDate?>(null)
-    var cost by mutableStateOf("")
 
     /** Errors stay hidden until the user first presses "Next". */
     var showErrors by mutableStateOf(false)
@@ -39,20 +36,18 @@ class RegisterDraft {
         }
     }
 
-    val costValue: Long? get() = cost.filter { it.isDigit() }.toLongOrNull()
+    /** There is no name field: an asset is named after its sub-category, or its category if none is chosen. */
+    val name: String get() = subcategory.ifBlank { category }
 
-    val nameError: String? get() = if (name.isBlank()) "Enter the asset name" else null
     val categoryError: String? get() = if (category.isBlank()) "Choose a category" else null
     val siteError: String? get() = if (site.isBlank()) "Choose a site" else null
-    val buildingError: String? get() = if (building.isBlank()) "Choose a building" else null
+    val buildingError: String? get() = if (building.isBlank()) "Add the building" else null
     val departmentError: String? get() = if (department.isBlank()) "Choose a department" else null
-    val purchaseDateError: String? get() = if (purchaseDate == null) "Pick the purchase date" else null
-    val costError: String? get() = if (costValue == null) "Enter the cost" else null
 
     val isValid: Boolean
         get() = listOf(
-            nameError, categoryError, siteError, buildingError,
-            departmentError, purchaseDateError, costError,
+            categoryError, siteError, buildingError,
+            departmentError,
         ).all { it == null }
 
     /** "ICT Equipment · Desktop" */
@@ -66,24 +61,21 @@ class RegisterDraft {
 
     fun toAsset(tag: String, registeredBy: String, today: LocalDate = LocalDate.now()): Asset = Asset(
         tag = tag,
-        name = name.trim(),
+        name = name,
         category = category,
         subcategory = subcategory,
         room = room.trim(),
-        building = building,
+        building = building.trim(),
         site = site,
         department = department,
         custodian = custodian.trim(),
         serialNumber = serialNumber.trim(),
         condition = condition,
-        purchaseDate = purchaseDate ?: today,
-        cost = costValue ?: 0,
         registeredOn = today,
         registeredBy = registeredBy,
     )
 
     fun reset() {
-        name = ""
         category = ""
         subcategory = ""
         serialNumber = ""
@@ -93,8 +85,6 @@ class RegisterDraft {
         room = ""
         department = ""
         custodian = ""
-        purchaseDate = null
-        cost = ""
         showErrors = false
     }
 }

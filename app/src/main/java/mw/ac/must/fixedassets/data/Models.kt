@@ -26,8 +26,9 @@ data class Asset(
     val custodian: String,
     val serialNumber: String,
     val condition: String,
-    val purchaseDate: LocalDate,
-    val cost: Long,
+    /** Not collected by the Register form; filled in for assets that come from the register. */
+    val purchaseDate: LocalDate? = null,
+    val cost: Long? = null,
     val registeredOn: LocalDate,
     val registeredBy: String,
     val lastAuditedOn: LocalDate? = null,
@@ -42,9 +43,6 @@ data class Asset(
     /** "Administration Block, Ndata Campus – Thyolo" */
     val locationLine: String get() = joinNonBlank(", ", building, site)
 }
-
-/** A tag the prototype scanner can "see" (stands in for the camera until scanning is wired up). */
-data class PrototypeTag(val code: String, val note: String? = null)
 
 internal fun joinNonBlank(separator: String, vararg parts: String): String =
     parts.filter { it.isNotBlank() }.joinToString(separator)

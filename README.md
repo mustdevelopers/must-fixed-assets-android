@@ -3,7 +3,7 @@
 A native Android app for **Malawi University of Science and Technology (MUST)** staff to **audit** and **register** the university's fixed assets by scanning their barcode tags.
 
 - **Audit:** scan the tag on an asset to pull up its record and confirm it's physically there.
-- **Register:** record a new asset (name, category, location, ownership, purchase details), then scan a fresh tag to link it.
+- **Register:** record a new asset (category, location, ownership), then scan a fresh tag to link it.
 
 It's the mobile companion to the university's Laravel facilities-management system. Right now it's a **working prototype**: real camera scanning, but sample data held in memory (see [Current status](#current-status)).
 
@@ -29,11 +29,11 @@ It's the mobile companion to the university's Laravel facilities-management syst
 
 - **Live barcode and QR scanning** with the phone's back camera (Google ML Kit, on-device, works offline), with a torch toggle.
 - **Manual code entry** when a tag is damaged or won't scan.
-- **Audit an asset:** see its category, location, department, custodian, serial number, tag, purchase date, cost (MWK), when it was registered and by whom, and when it was last audited. One tap records it as present today.
-- **Register an asset:** a validated form, then a tag scan. The app refuses a tag that's already linked to another asset.
+- **Audit an asset:** see its category, location, department, custodian, serial number, tag, purchase date and cost (MWK) when known, when it was registered and by whom, and when it was last audited. One tap records it as present today.
+- **Register an asset:** a validated form, then a tag scan. The app refuses a tag that's already linked to another asset. There's no name field: a new asset is named after its sub-category (or category), e.g. "Laptop".
 - **Clear outcomes:** "Item not found", "Tag already in use" and "Tag captured" sheets, plus confirmation messages after an audit or registration.
 - **Staff sign-in** with a staff ID and password. Home greets the signed-in user by first name.
-- **MUST branding:** the university crest on the Welcome and Sign In screens, and MUST's official green, navy, red and grey throughout (see [MUST colours](#must-colours)).
+- **MUST branding:** the university crest as the phone app icon and on the Welcome and Sign In screens, and MUST's official green, navy, red and grey throughout (see [MUST colours](#must-colours)).
 - **Accessible:** screen-reader labels and headings, layouts that scroll on small screens and with large system fonts, portrait only.
 
 ## Screens and flow
@@ -53,7 +53,7 @@ Welcome ──► Sign In ──► Home ──┬──► Audit scan ──►
 | Home | `ui/screens/HomeScreen.kt` | "Hi *first name*, what are you doing today?", **Audit** and **Register** cards, sign out. |
 | Audit scan | `ui/screens/AuditScanScreen.kt` | Camera scanner. Looks the code up on the register; "Item not found" sheet if there's no match. |
 | Asset found | `ui/screens/AssetFoundScreen.kt` | The asset's full record and audit status ("Never audited", "Audited today", "Audited *date*"); "Confirm asset is present". |
-| Register: details | `ui/screens/RegisterDetailsScreen.kt` | Asset, Location, Ownership and Purchase sections; required fields are checked when you press "Next: scan barcode". |
+| Register: details | `ui/screens/RegisterDetailsScreen.kt` | Asset (category, sub-category, serial number, condition), Location (MUST campus, building, room) and Ownership (department, custodian) sections; required fields are checked when you press "Next: scan barcode". |
 | Register: scan tag | `ui/screens/RegisterScanScreen.kt` | Scans the new tag; shows a summary to confirm, or "Tag already in use". |
 
 The Android back button goes back one screen, or closes an open sheet first.
@@ -113,7 +113,7 @@ These are prototype values in `data/SampleData.kt`, not real accounts.
 
 | Tag | Asset | Location |
 |---|---|---|
-| `FA-000118` | Dell Latitude 5440 laptop | Room 105, MIT Block |
+| `FA-000118` | Dell Latitude 5440 laptop | Room 105, Classes Block A |
 | `FA-000231` | Executive desk, oak | Room 210, Administration Block |
 | `999000` | Printer | 24, Administration Block |
 
@@ -124,7 +124,14 @@ These are prototype values in `data/SampleData.kt`, not real accounts.
 - Register with tag `FA-000232` → captured (new tag).
 - Register with tag `FA-000231` → tag already in use.
 
-The sample data also lists the dropdown options: categories and sub-categories, sites (Ndata Campus – Thyolo, Staff Housing – Ndata) and their buildings, departments, and conditions (New, Good, Fair, Poor).
+The sample data also lists the dropdown options: categories and sub-categories, departments, conditions (New, Good, Fair, Poor), and the MUST campuses for **Location / site**:
+
+- Ndata Campus – Thyolo, with buildings: Administration Block, Library, Cafeteria, Classes Blocks A–D, Workshop (Ceramics and Engineering), Residence Halls 1–8 and Chinese Camp Residence
+- BT City Campus – Blantyre
+- Chigumula Campus – Blantyre
+- Nathenje Campus – Lilongwe
+
+The three newer campuses don't have building lists yet, so the Register form shows a text box to type the building. Add their buildings in `SampleData.sites` to turn that into a dropdown.
 
 Data lives in memory: **anything you audit or register is lost when the app is closed.**
 
@@ -137,7 +144,7 @@ app/src/main/
 │   ├── MainActivity.kt              Edge-to-edge entry point; hosts the Compose app
 │   ├── AppViewModel.kt              Screens, back stack, signed-in user, audit/register actions
 │   ├── data/
-│   │   ├── Models.kt                StaffUser, Asset, PrototypeTag
+│   │   ├── Models.kt                StaffUser, Asset
 │   │   ├── Repositories.kt          AssetRepository + AuthService interfaces and in-memory versions
 │   │   ├── RegisterDraft.kt         Register form state and validation
 │   │   └── SampleData.kt            Sample login, assets, categories, sites, departments
@@ -155,6 +162,7 @@ app/src/main/
 │       └── theme/                   Colours (AppColors), typography, theme
 └── res/
     ├── drawable-nodpi/must_crest.webp   MUST crest
+    ├── mipmap-*/ic_launcher_foreground.png  App icon: MUST crest (white background in drawable/ic_launcher_background.xml)
     ├── drawable-nodpi/welcome_hero.jpg  Welcome screen photo
     └── values/                          App name, theme
 ```
@@ -191,7 +199,7 @@ The app uses the official colours of Malawi University of Science and Technology
 | Brand colour | Hex | Used for |
 |---|---|---|
 | MUST green | `#55B166` | Buttons, the Audit card, the scanner's success frame |
-| MUST navy | `#10274A` | Headings and main text, text on green buttons, app icon background |
+| MUST navy | `#10274A` | Headings and main text, text on green buttons |
 | MUST red | `#E62E2D` | Scanner line, "not found" / "already in use" frame |
 | MUST grey | `#C1C1C1` | Borders, tag outline on the scanner |
 | MUST off-white | `#F6F6F5` | Page background |
@@ -232,6 +240,12 @@ Text on green buttons is MUST navy rather than white: white on `#55B166` is too 
 Newest first. This section is updated every time the project changes.
 
 ### 2026-11-20
+- **Scan asset tag (Register):** removed the "Prototype: choose which tag is in front of the camera" tag picker, and tapping the viewfinder no longer fakes a scan. Only the live camera and "Enter code manually" remain, same as the Audit scanner.
+- **App icon:** the phone's app icon is now the MUST crest on a white background, replacing the green boxes icon. The crest fills most of the icon; on phones with round icons the ribbon tips may be trimmed slightly. Themed (monochrome) icons are turned off so the crest always shows in colour.
+- **Register form:** removed the "Asset name" field. New assets are named after their sub-category (or category if none is chosen).
+- **Location / site:** now lists the four MUST campuses: Ndata Campus – Thyolo, BT City Campus – Blantyre, Chigumula Campus – Blantyre and Nathenje Campus – Lilongwe. "Staff Housing – Ndata" is no longer a site. The other three campuses have no building list yet, so you type the building.
+- **Register form:** removed the Purchase section (purchase date and cost). New assets are saved without them, and the Asset found screen only shows the Financial section when an asset has purchase details.
+- **Ndata Campus buildings:** replaced with the real list: Administration Block, Library, Cafeteria, Classes Block A, B, C and D, Workshop (Ceramics and Engineering), Residence Hall 1–8 and Chinese Camp Residence. The sample laptop now sits in Classes Block A.
 - **MUST colours across the app:** the old dark green (`#0F5C4D`) is replaced by MUST's official green `#55B166`, and text is now MUST navy `#10274A`. Borders use MUST grey `#C1C1C1`, the background is MUST off-white `#F6F6F5`, and errors and the scanner line use MUST red `#E62E2D`. The scanner screens use MUST's dark navy. Green buttons now have navy text, and the app icon background is navy.
 - **Welcome:** MUST crest beside "Fixed Asset Register" on a light pill so the name stays readable over the photo. The photo now takes a share of the screen height and the text scrolls above a pinned "Sign in" button, so nothing is cut off on small screens or with large fonts. Headings are announced to screen readers.
 - **Sign In:** MUST crest replaces the generic green logo.
