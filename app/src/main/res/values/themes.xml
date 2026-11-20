@@ -2,8 +2,8 @@
 <resources>
 
     <style name="Theme.FixedAssetRegister" parent="android:Theme.Material.Light.NoActionBar">
-        <item name="android:colorPrimary">#0F5C4D</item>
-        <item name="android:colorAccent">#0F5C4D</item>
+        <item name="android:colorPrimary">@color/must_green</item>
+        <item name="android:colorAccent">@color/must_green</item>
         <item name="android:windowBackground">@android:color/white</item>
     </style>
 </resources>

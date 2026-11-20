@@ -151,7 +151,7 @@ private fun FeatureRow(icon: ImageVector, title: String, description: String) {
         Icon(
             icon,
             contentDescription = null,
-            tint = AppColors.Primary,
+            tint = AppColors.PrimaryText,
             modifier = Modifier
                 .padding(top = 1.dp)
                 .size(20.dp),

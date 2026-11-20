@@ -7,10 +7,10 @@ import androidx.compose.ui.graphics.Color
 
 private val AppColorScheme = lightColorScheme(
     primary = AppColors.Primary,
-    onPrimary = Color.White,
+    onPrimary = AppColors.OnPrimary,
     primaryContainer = AppColors.PrimarySoft,
-    onPrimaryContainer = AppColors.Primary,
-    secondary = AppColors.Primary,
+    onPrimaryContainer = AppColors.PrimaryText,
+    secondary = MustBrand.Navy,
     onSecondary = Color.White,
     background = AppColors.Canvas,
     onBackground = AppColors.Ink,
@@ -22,6 +22,8 @@ private val AppColorScheme = lightColorScheme(
     outline = AppColors.Border,
     outlineVariant = AppColors.Border,
     error = AppColors.Danger,
+    tertiary = MustBrand.Red,
+    onTertiary = Color.White,
     surfaceContainerLowest = Color.White,
     surfaceContainerLow = Color.White,
     surfaceContainer = Color.White,

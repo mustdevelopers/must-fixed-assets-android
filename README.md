@@ -33,7 +33,7 @@ It's the mobile companion to the university's Laravel facilities-management syst
 - **Register an asset:** a validated form, then a tag scan. The app refuses a tag that's already linked to another asset.
 - **Clear outcomes:** "Item not found", "Tag already in use" and "Tag captured" sheets, plus confirmation messages after an audit or registration.
 - **Staff sign-in** with a staff ID and password. Home greets the signed-in user by first name.
-- **MUST branding:** the university crest on the Welcome and Sign In screens.
+- **MUST branding:** the university crest on the Welcome and Sign In screens, and MUST's official green, navy, red and grey throughout (see [MUST colours](#must-colours)).
 - **Accessible:** screen-reader labels and headings, layouts that scroll on small screens and with large system fonts, portrait only.
 
 ## Screens and flow
@@ -184,7 +184,33 @@ The app is designed to plug into the facilities-management Laravel system. To go
 
 ## Design system
 
-- Colours are in `ui/theme/Color.kt` (`AppColors`). The primary MUST green is `#0F5C4D`; the scanner screens have their own dark palette.
+### MUST colours
+
+The app uses the official colours of Malawi University of Science and Technology, taken from [must.ac.mw](https://www.must.ac.mw) and the crest. They're defined once in `ui/theme/Color.kt` (`MustBrand`) and in `res/values/colors.xml`. Every other colour in the app is built from them.
+
+| Brand colour | Hex | Used for |
+|---|---|---|
+| MUST green | `#55B166` | Buttons, the Audit card, the scanner's success frame |
+| MUST navy | `#10274A` | Headings and main text, text on green buttons, app icon background |
+| MUST red | `#E62E2D` | Scanner line, "not found" / "already in use" frame |
+| MUST grey | `#C1C1C1` | Borders, tag outline on the scanner |
+| MUST off-white | `#F6F6F5` | Page background |
+
+Shades made from those colours, so text stays readable:
+
+| Token | Hex | Why |
+|---|---|---|
+| `PrimaryText` (deep MUST green) | `#2E7D3E` | Green text and icons on white. The brand green is too light for small text. |
+| `PrimarySoft` | `#E6F4E9` | Light green chip and badge backgrounds |
+| `Danger` (deep MUST red) | `#C81E1E` | Error messages. The brand red is slightly too light for small text. |
+| `InkSecondary` / `InkMuted` | `#4A5568` / `#64748B` | Secondary and muted text, navy-tinted greys |
+| Scanner screens | `#0F172A`, `#1C2B4A`, `#2D3E51`, `#1E293B` | The dark navy family from the must.ac.mw header and footer |
+
+Text on green buttons is MUST navy rather than white: white on `#55B166` is too faint to read comfortably, especially outdoors.
+
+### Building screens
+
+- Use `AppColors` (or `MustBrand`) from `ui/theme/Color.kt`. Don't hard-code new colour values.
 - Screens are built from shared components in `ui/components/Components.kt` (`PrimaryButton`, `LabeledField`, `AppTopBar`, `DetailRow`, `StatusChip`, …). Reuse these for new screens.
 - The layouts follow the "MOBILE APP AUDIT AND REG" Figma design.
 - Light theme only for now.
@@ -206,6 +232,7 @@ The app is designed to plug into the facilities-management Laravel system. To go
 Newest first. This section is updated every time the project changes.
 
 ### 2026-11-20
+- **MUST colours across the app:** the old dark green (`#0F5C4D`) is replaced by MUST's official green `#55B166`, and text is now MUST navy `#10274A`. Borders use MUST grey `#C1C1C1`, the background is MUST off-white `#F6F6F5`, and errors and the scanner line use MUST red `#E62E2D`. The scanner screens use MUST's dark navy. Green buttons now have navy text, and the app icon background is navy.
 - **Welcome:** MUST crest beside "Fixed Asset Register" on a light pill so the name stays readable over the photo. The photo now takes a share of the screen height and the text scrolls above a pinned "Sign in" button, so nothing is cut off on small screens or with large fonts. Headings are announced to screen readers.
 - **Sign In:** MUST crest replaces the generic green logo.
 - **Home:** removed the "Assets on the register" / "Last registered" section at the bottom.

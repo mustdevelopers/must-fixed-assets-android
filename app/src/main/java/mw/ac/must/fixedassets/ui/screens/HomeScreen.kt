@@ -68,7 +68,7 @@ fun HomeScreen(
                 ) {
                     Text(
                         user?.initials.orEmpty(),
-                        color = AppColors.Primary,
+                        color = AppColors.PrimaryText,
                         fontSize = 15.sp,
                         fontWeight = FontWeight.SemiBold,
                     )
@@ -126,8 +126,8 @@ private fun ActionCard(
     onClick: () -> Unit,
 ) {
     val shape = RoundedCornerShape(20.dp)
-    val titleColor = if (filled) Color.White else AppColors.Ink
-    val subtitleColor = if (filled) Color.White.copy(alpha = 0.85f) else AppColors.InkSecondary
+    val titleColor = if (filled) AppColors.OnPrimary else AppColors.Ink
+    val subtitleColor = if (filled) AppColors.OnPrimary.copy(alpha = 0.85f) else AppColors.InkSecondary
     Column(
         Modifier
             .fillMaxWidth()
@@ -137,7 +137,7 @@ private fun ActionCard(
             .clickable(onClick = onClick)
             .padding(24.dp),
     ) {
-        Icon(icon, contentDescription = null, tint = if (filled) Color.White else AppColors.Primary, modifier = Modifier.size(32.dp))
+        Icon(icon, contentDescription = null, tint = if (filled) AppColors.OnPrimary else AppColors.PrimaryText, modifier = Modifier.size(32.dp))
         Spacer(Modifier.height(44.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
@@ -150,7 +150,7 @@ private fun ActionCard(
             Icon(
                 AppIcons.ChevronRight,
                 contentDescription = null,
-                tint = if (filled) Color.White.copy(alpha = 0.85f) else AppColors.InkSecondary,
+                tint = if (filled) AppColors.OnPrimary.copy(alpha = 0.85f) else AppColors.InkSecondary,
                 modifier = Modifier.size(24.dp),
             )
         }

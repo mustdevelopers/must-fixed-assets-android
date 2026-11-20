@@ -84,7 +84,7 @@ fun AssetFoundScreen(
                     .background(Color.White)
                     .padding(20.dp),
             ) {
-                Text(asset.tag, color = AppColors.Primary, fontSize = 15.sp, fontFamily = MonoFamily)
+                Text(asset.tag, color = AppColors.PrimaryText, fontSize = 15.sp, fontFamily = MonoFamily)
                 Spacer(Modifier.height(4.dp))
                 Text(asset.name, color = AppColors.Ink, fontSize = 26.sp, lineHeight = 32.sp, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(4.dp))
@@ -107,12 +107,12 @@ fun AssetFoundScreen(
                 }
                 Spacer(Modifier.height(16.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    StatusChip(text = asset.condition, background = AppColors.PrimarySoft, content = AppColors.Primary)
+                    StatusChip(text = asset.condition, background = AppColors.PrimarySoft, content = AppColors.PrimaryText)
                     when {
                         lastAudited == null ->
                             StatusChip(text = "Never audited", background = AppColors.WarningSoft, content = AppColors.Warning)
                         auditedToday ->
-                            StatusChip(text = "Audited today", background = AppColors.PrimarySoft, content = AppColors.Primary)
+                            StatusChip(text = "Audited today", background = AppColors.PrimarySoft, content = AppColors.PrimaryText)
                         else ->
                             StatusChip(text = "Audited ${Formats.date(lastAudited)}", background = AppColors.Canvas, content = AppColors.InkSecondary)
                     }

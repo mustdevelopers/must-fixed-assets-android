@@ -110,7 +110,7 @@ fun LogoTile(size: Dp, iconSize: Dp, corner: Dp, modifier: Modifier = Modifier) 
             .background(AppColors.Primary),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(AppIcons.Boxes, contentDescription = null, tint = Color.White, modifier = Modifier.size(iconSize))
+        Icon(AppIcons.Boxes, contentDescription = null, tint = AppColors.OnPrimary, modifier = Modifier.size(iconSize))
     }
 }
 
@@ -136,9 +136,9 @@ fun PrimaryButton(
         shape = ButtonShape,
         colors = ButtonDefaults.buttonColors(
             containerColor = AppColors.Primary,
-            contentColor = Color.White,
+            contentColor = AppColors.OnPrimary,
             disabledContainerColor = AppColors.PrimaryDisabled,
-            disabledContentColor = Color.White,
+            disabledContentColor = AppColors.OnPrimary.copy(alpha = 0.5f),
         ),
         contentPadding = PaddingValues(horizontal = 16.dp),
     ) {
@@ -276,7 +276,7 @@ fun AppTextField(
     val focused by interaction.collectIsFocusedAsState()
     val borderColor = when {
         isError -> AppColors.Danger
-        focused -> AppColors.Primary
+        focused -> AppColors.PrimaryText
         else -> AppColors.Border
     }
     val style = TextStyle(
@@ -294,7 +294,7 @@ fun AppTextField(
         keyboardActions = keyboardActions,
         visualTransformation = visualTransformation,
         interactionSource = interaction,
-        cursorBrush = SolidColor(AppColors.Primary),
+        cursorBrush = SolidColor(AppColors.PrimaryText),
         decorationBox = { innerTextField ->
             Row(
                 Modifier
@@ -331,7 +331,7 @@ private fun FieldBox(
 ) {
     val borderColor = when {
         isError -> AppColors.Danger
-        highlighted -> AppColors.Primary
+        highlighted -> AppColors.PrimaryText
         else -> AppColors.Border
     }
     Row(

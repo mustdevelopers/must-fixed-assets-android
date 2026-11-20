@@ -106,7 +106,7 @@ fun CapturedSheet(
     onScanAgain: () -> Unit,
 ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        IconBadge(icon = AppIcons.Barcode, background = AppColors.PrimarySoft, tint = AppColors.Primary)
+        IconBadge(icon = AppIcons.Barcode, background = AppColors.PrimarySoft, tint = AppColors.PrimaryText)
         Spacer(Modifier.width(14.dp))
         Column {
             Text("Barcode captured", fontSize = 14.sp, color = AppColors.InkSecondary)

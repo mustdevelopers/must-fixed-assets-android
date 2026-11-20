@@ -42,6 +42,7 @@ import com.google.mlkit.vision.barcode.BarcodeScanner
 import com.google.mlkit.vision.barcode.BarcodeScanning
 import com.google.mlkit.vision.common.InputImage
 import kotlinx.coroutines.awaitCancellation
+import mw.ac.must.fixedassets.ui.theme.AppColors
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 
@@ -61,7 +62,7 @@ fun CameraBarcodeScanner(
 ) {
     // Android Studio previews have no camera: draw a dark placeholder there.
     if (LocalInspectionMode.current) {
-        Box(modifier.background(Color(0xFF111418)))
+        Box(modifier.background(AppColors.ScannerBg))
         return
     }
 
@@ -86,7 +87,7 @@ fun CameraBarcodeScanner(
 
     if (!hasPermission) {
         Box(
-            modifier.background(Color(0xFF111418)),
+            modifier.background(AppColors.ScannerBg),
             contentAlignment = Alignment.Center,
         ) {
             Column(
