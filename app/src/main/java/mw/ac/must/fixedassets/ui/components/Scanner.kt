@@ -38,6 +38,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -78,14 +79,15 @@ enum class FrameTone { Idle, Error, Success }
 fun ScannerLayout(
     title: String,
     hint: String,
-    tags: List<PrototypeTag>,
-    selectedTag: Int,
-    onSelectTag: (Int) -> Unit,
     tone: FrameTone,
     scanning: Boolean,
     onBack: () -> Unit,
     onScan: () -> Unit,
     onManualEntry: () -> Unit,
+    tags: List<PrototypeTag> = emptyList(),
+    selectedTag: Int = 0,
+    onSelectTag: (Int) -> Unit = {},
+    onBarcodeScanned: ((String) -> Unit)? = null,
     stepLabel: String? = null,
     header: (@Composable () -> Unit)? = null,
     overlay: @Composable BoxScope.() -> Unit = {},
@@ -98,6 +100,16 @@ fun ScannerLayout(
             .fillMaxSize()
             .background(AppColors.ScannerBg),
     ) {
+        CameraBarcodeScanner(
+            onCodeScanned = { code ->
+                if (!scanning && onBarcodeScanned != null) {
+                    onBarcodeScanned(code)
+                }
+            },
+            torchOn = torchOn,
+            modifier = Modifier.fillMaxSize(),
+        )
+
         Column(
             Modifier
                 .fillMaxSize()
@@ -155,23 +167,25 @@ fun ScannerLayout(
             }
 
             Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp)) {
-                Text(
-                    "Prototype: choose which tag is in front of the camera",
-                    color = AppColors.ScannerMuted,
-                    fontSize = 12.sp,
-                    modifier = Modifier.padding(bottom = 10.dp),
-                )
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    tags.forEachIndexed { index, tag ->
-                        PrototypeTagChip(tag = tag, selected = index == selectedTag, onClick = { onSelectTag(index) })
+                if (tags.isNotEmpty()) {
+                    Text(
+                        "Prototype: choose which tag is in front of the camera",
+                        color = AppColors.ScannerMuted,
+                        fontSize = 12.sp,
+                        modifier = Modifier.padding(bottom = 10.dp),
+                    )
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        tags.forEachIndexed { index, tag ->
+                            PrototypeTagChip(tag = tag, selected = index == selectedTag, onClick = { onSelectTag(index) })
+                        }
                     }
+                    Spacer(Modifier.height(16.dp))
                 }
-                Spacer(Modifier.height(16.dp))
                 OutlineActionButton(
                     text = "Enter code manually",
                     onClick = onManualEntry,
@@ -223,9 +237,10 @@ fun ScannerViewfinder(tone: FrameTone, tagCode: String, modifier: Modifier = Mod
         ),
         label = "scan-line-progress",
     )
+    val isEditMode = LocalInspectionMode.current
     Box(modifier.size(width = 290.dp, height = 156.dp), contentAlignment = Alignment.Center) {
         Canvas(Modifier.size(width = 290.dp, height = 156.dp)) { drawFrameCorners(frameColor) }
-        if (tagCode.isNotEmpty()) {
+        if (isEditMode && tagCode.isNotEmpty()) {
             BarcodeTag(code = tagCode, modifier = Modifier.size(width = 228.dp, height = 62.dp))
         }
         if (tone == FrameTone.Idle) {

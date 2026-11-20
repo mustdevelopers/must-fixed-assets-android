@@ -8,14 +8,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.sp
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 import mw.ac.must.fixedassets.data.Asset
 import mw.ac.must.fixedassets.data.RegisterDraft
 import mw.ac.must.fixedassets.data.SampleData
@@ -46,7 +43,6 @@ fun RegisterScanScreen(
     var selectedTag by remember { mutableIntStateOf(0) }
     var sheet by remember { mutableStateOf<RegisterSheet?>(null) }
     var scanning by remember { mutableStateOf(false) }
-    val scope = rememberCoroutineScope()
 
     fun capture(code: String) {
         val clean = code.trim().uppercase()
@@ -56,6 +52,12 @@ fun RegisterScanScreen(
             RegisterSheet.AlreadyUsed(clean, existing.name)
         } else {
             RegisterSheet.Captured(clean)
+        }
+    }
+
+    fun handleScan(code: String) {
+        if (!scanning && sheet == null) {
+            capture(code)
         }
     }
 
@@ -94,16 +96,8 @@ fun RegisterScanScreen(
         },
         scanning = scanning,
         onBack = onBack,
-        onScan = {
-            if (!scanning && sheet == null) {
-                scope.launch {
-                    scanning = true
-                    delay(600)
-                    scanning = false
-                    capture(tags[selectedTag].code)
-                }
-            }
-        },
+        onScan = { handleScan(tags[selectedTag].code) },
+        onBarcodeScanned = { code -> handleScan(code) },
         onManualEntry = { sheet = RegisterSheet.ManualEntry },
     ) {
         SheetHost(sheet = sheet, onDismiss = { sheet = null }) { current ->

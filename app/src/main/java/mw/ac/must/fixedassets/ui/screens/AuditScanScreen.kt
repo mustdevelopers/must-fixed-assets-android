@@ -3,15 +3,10 @@ package mw.ac.must.fixedassets.ui.screens
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 import mw.ac.must.fixedassets.data.Asset
-import mw.ac.must.fixedassets.data.SampleData
 import mw.ac.must.fixedassets.ui.components.CodeEntrySheet
 import mw.ac.must.fixedassets.ui.components.FrameTone
 import mw.ac.must.fixedassets.ui.components.ProblemSheet
@@ -30,11 +25,8 @@ fun AuditScanScreen(
     onFound: (Asset) -> Unit,
     onBack: () -> Unit,
 ) {
-    val tags = SampleData.auditPrototypeTags
-    var selectedTag by remember { mutableIntStateOf(0) }
     var sheet by remember { mutableStateOf<AuditSheet?>(null) }
     var scanning by remember { mutableStateOf(false) }
-    val scope = rememberCoroutineScope()
 
     fun lookUp(code: String) {
         val clean = code.trim().uppercase()
@@ -48,27 +40,22 @@ fun AuditScanScreen(
         }
     }
 
+    fun handleScan(code: String) {
+        if (!scanning && sheet == null) {
+            lookUp(code)
+        }
+    }
+
     BackHandler(enabled = sheet != null) { sheet = null }
 
     ScannerLayout(
         title = "Audit asset",
-        hint = "Point the camera at the asset tag, then tap to scan",
-        tags = tags,
-        selectedTag = selectedTag,
-        onSelectTag = { selectedTag = it },
+        hint = "Point the camera at the asset tag",
         tone = if (sheet is AuditSheet.NotFound) FrameTone.Error else FrameTone.Idle,
         scanning = scanning,
         onBack = onBack,
-        onScan = {
-            if (!scanning && sheet == null) {
-                scope.launch {
-                    scanning = true
-                    delay(600)
-                    scanning = false
-                    lookUp(tags[selectedTag].code)
-                }
-            }
-        },
+        onScan = {},
+        onBarcodeScanned = { code -> handleScan(code) },
         onManualEntry = { sheet = AuditSheet.ManualEntry },
     ) {
         SheetHost(sheet = sheet, onDismiss = { sheet = null }) { current ->
