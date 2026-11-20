@@ -10,7 +10,7 @@ object SampleData {
 
     /** Prototype login: staff ID MUST001, password audit123. */
     val staff: List<Pair<String, Pair<String, StaffUser>>> = listOf(
-        "MUST001" to ("audit123" to StaffUser(staffId = "MUST001", name = "Peter Otieno")),
+        "MUST001" to ("audit123" to StaffUser(staffId = "MUST001", name = "Tamani Chinyengo")),
     )
 
     /** Category -> sub-categories (asset_category, parent_id = NULL for categories). */
@@ -57,7 +57,7 @@ object SampleData {
             purchaseDate = LocalDate.of(2026, 11, 20),
             cost = 1_250_000,
             registeredOn = LocalDate.of(2026, 11, 13),
-            registeredBy = "Peter Otieno",
+            registeredBy = "Tamani Chinyengo",
         ),
         Asset(
             tag = "FA-000118",
@@ -74,9 +74,9 @@ object SampleData {
             purchaseDate = LocalDate.of(2026, 3, 15),
             cost = 2_450_000,
             registeredOn = LocalDate.of(2026, 3, 20),
-            registeredBy = "Peter Otieno",
+            registeredBy = "Tamani Chinyengo",
             lastAuditedOn = LocalDate.of(2026, 9, 2),
-            lastAuditedBy = "Peter Otieno",
+            lastAuditedBy = "Tamani Chinyengo",
         ),
         Asset(
             tag = "FA-000231",
@@ -93,7 +93,7 @@ object SampleData {
             purchaseDate = LocalDate.of(2026, 11, 2),
             cost = 850_000,
             registeredOn = LocalDate.of(2026, 11, 17),
-            registeredBy = "Peter Otieno",
+            registeredBy = "Tamani Chinyengo",
         ),
     )
 

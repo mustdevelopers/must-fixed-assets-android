@@ -36,7 +36,7 @@ import mw.ac.must.fixedassets.ui.theme.FixedAssetTheme
 private const val W = 390
 private const val H = 844
 
-private val sampleUser = StaffUser(staffId = "MUST001", name = "Peter Otieno")
+private val sampleUser = StaffUser(staffId = "MUST001", name = "Tamani Chinyengo")
 
 private fun sampleDraft() = RegisterDraft().apply {
     name = "pRINTER"
@@ -68,7 +68,7 @@ private fun SignInPreview() {
 @Composable
 private fun HomePreview() {
     FixedAssetTheme {
-        HomeScreen(user = sampleUser, assets = SampleData.assets, onAudit = {}, onRegister = {}, onSignOut = {})
+        HomeScreen(user = sampleUser, onAudit = {}, onRegister = {}, onSignOut = {})
     }
 }
 

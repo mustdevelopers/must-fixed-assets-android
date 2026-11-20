@@ -54,7 +54,6 @@ fun FixedAssetApp(vm: AppViewModel) {
 
                 Screen.Home -> HomeScreen(
                     user = vm.user,
-                    assets = vm.assets,
                     onAudit = { vm.navigate(Screen.AuditScan) },
                     onRegister = { vm.navigate(Screen.RegisterDetails) },
                     onSignOut = { vm.signOut() },

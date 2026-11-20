@@ -19,7 +19,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -31,9 +30,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import mw.ac.must.fixedassets.data.Asset
 import mw.ac.must.fixedassets.data.StaffUser
-import mw.ac.must.fixedassets.ui.components.StatRow
 import mw.ac.must.fixedassets.ui.components.SystemBarIcons
 import mw.ac.must.fixedassets.ui.icons.AppIcons
 import mw.ac.must.fixedassets.ui.theme.AppColors
@@ -41,13 +38,11 @@ import mw.ac.must.fixedassets.ui.theme.AppColors
 @Composable
 fun HomeScreen(
     user: StaffUser?,
-    assets: List<Asset>,
     onAudit: () -> Unit,
     onRegister: () -> Unit,
     onSignOut: () -> Unit,
 ) {
     SystemBarIcons(darkIcons = true)
-    val lastRegistered = assets.maxByOrNull { it.registeredOn }
 
     Column(
         Modifier
@@ -119,13 +114,6 @@ fun HomeScreen(
             )
             Spacer(Modifier.height(24.dp))
         }
-
-        HorizontalDivider(thickness = 1.dp, color = AppColors.Border)
-        Spacer(Modifier.height(16.dp))
-        StatRow(label = "Assets on the register", value = assets.size.toString())
-        Spacer(Modifier.height(8.dp))
-        StatRow(label = "Last registered", value = lastRegistered?.name ?: "—")
-        Spacer(Modifier.height(24.dp))
     }
 }
 
