@@ -48,6 +48,26 @@ object AppIcons {
         )
     }
 
+    val Users: ImageVector by lazy {
+        lineIcon(
+            "Users",
+            "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2",
+            "M5 7a4 4 0 1 0 8 0a4 4 0 1 0-8 0",
+            "M22 21v-2a4 4 0 0 0-3-3.87",
+            "M16 3.13a4 4 0 0 1 0 7.75",
+        )
+    }
+
+    val UserPlus: ImageVector by lazy {
+        lineIcon(
+            "UserPlus",
+            "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2",
+            "M5 7a4 4 0 1 0 8 0a4 4 0 1 0-8 0",
+            "M19 8v6",
+            "M22 11h-6",
+        )
+    }
+
     val Zap: ImageVector by lazy { lineIcon("Zap", "M13 2L3 14h9l-1 8l10-12h-9l1-8z") }
 
     val House: ImageVector by lazy {

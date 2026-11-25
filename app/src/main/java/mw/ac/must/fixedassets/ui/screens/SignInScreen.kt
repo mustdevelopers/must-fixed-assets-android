@@ -50,21 +50,22 @@ import mw.ac.must.fixedassets.ui.icons.AppIcons
 import mw.ac.must.fixedassets.ui.theme.AppColors
 
 @Composable
-fun SignInScreen(onSignIn: (staffId: String, password: String) -> Boolean) {
+fun SignInScreen(onSignIn: (staffId: String, password: String) -> String?) {
     SystemBarIcons(darkIcons = true)
     var staffId by rememberSaveable { mutableStateOf("") }
     var password by rememberSaveable { mutableStateOf("") }
     var showPassword by remember { mutableStateOf(false) }
     var attempted by remember { mutableStateOf(false) }
-    var failed by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<String?>(null) }
+    val failed = error != null
     val focusManager = LocalFocusManager.current
 
     fun submit() {
         attempted = true
-        failed = false
+        error = null
         if (staffId.isBlank() || password.isBlank()) return
         focusManager.clearFocus()
-        failed = !onSignIn(staffId, password)
+        error = onSignIn(staffId, password)
     }
 
     Column(
@@ -113,7 +114,7 @@ fun SignInScreen(onSignIn: (staffId: String, password: String) -> Boolean) {
                     value = staffId,
                     onValueChange = {
                         staffId = it
-                        failed = false
+                        error = null
                     },
                     isError = (attempted && staffId.isBlank()) || failed,
                     keyboardOptions = KeyboardOptions(
@@ -133,7 +134,7 @@ fun SignInScreen(onSignIn: (staffId: String, password: String) -> Boolean) {
                     value = password,
                     onValueChange = {
                         password = it
-                        failed = false
+                        error = null
                     },
                     isError = (attempted && password.isBlank()) || failed,
                     visualTransformation = if (showPassword) VisualTransformation.None else PasswordVisualTransformation(),
@@ -153,7 +154,7 @@ fun SignInScreen(onSignIn: (staffId: String, password: String) -> Boolean) {
             }
             if (failed) {
                 Spacer(Modifier.height(4.dp))
-                FieldError("That staff ID and password don’t match. Check them and try again.")
+                FieldError(error)
             }
             Spacer(Modifier.height(24.dp))
         }

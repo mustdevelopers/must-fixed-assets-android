@@ -23,9 +23,11 @@ import mw.ac.must.fixedassets.Screen
 import mw.ac.must.fixedassets.ui.screens.AssetFoundScreen
 import mw.ac.must.fixedassets.ui.screens.AuditScanScreen
 import mw.ac.must.fixedassets.ui.screens.HomeScreen
+import mw.ac.must.fixedassets.ui.screens.ManageUsersScreen
 import mw.ac.must.fixedassets.ui.screens.RegisterDetailsScreen
 import mw.ac.must.fixedassets.ui.screens.RegisterScanScreen
 import mw.ac.must.fixedassets.ui.screens.SignInScreen
+import mw.ac.must.fixedassets.ui.screens.UserFormScreen
 import mw.ac.must.fixedassets.ui.screens.WelcomeScreen
 
 @Composable
@@ -57,6 +59,7 @@ fun FixedAssetApp(vm: AppViewModel) {
                     onAudit = { vm.navigate(Screen.AuditScan) },
                     onRegister = { vm.navigate(Screen.RegisterDetails) },
                     onSignOut = { vm.signOut() },
+                    onManageUsers = { vm.openManageUsers() },
                 )
 
                 Screen.AuditScan -> AuditScanScreen(
@@ -88,6 +91,21 @@ fun FixedAssetApp(vm: AppViewModel) {
                     findAsset = { vm.findAsset(it) },
                     onBack = { vm.back() },
                     onConfirm = { tag -> vm.registerDraft(tag) },
+                )
+
+                Screen.ManageUsers -> ManageUsersScreen(
+                    accounts = vm.accounts,
+                    currentStaffId = vm.user?.staffId,
+                    onBack = { vm.back() },
+                    onAdd = { vm.startNewUser() },
+                    onOpen = { vm.startEditUser(it) },
+                )
+
+                Screen.UserForm -> UserFormScreen(
+                    draft = vm.userDraft,
+                    isEditingSelf = vm.isEditingSelf,
+                    onBack = { vm.back() },
+                    onSave = { vm.saveUser() },
                 )
             }
         }

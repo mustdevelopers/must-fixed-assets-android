@@ -8,6 +8,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import mw.ac.must.fixedassets.AppViewModel
 import mw.ac.must.fixedassets.data.InMemoryAssetRepository
 import mw.ac.must.fixedassets.data.RegisterDraft
+import mw.ac.must.fixedassets.data.Role
+import mw.ac.must.fixedassets.data.UserDraft
 import mw.ac.must.fixedassets.data.SampleData
 import mw.ac.must.fixedassets.data.StaffUser
 import mw.ac.must.fixedassets.ui.components.CapturedSheet
@@ -21,9 +23,11 @@ import mw.ac.must.fixedassets.ui.components.codeMessage
 import mw.ac.must.fixedassets.ui.screens.AssetFoundScreen
 import mw.ac.must.fixedassets.ui.screens.AuditScanScreen
 import mw.ac.must.fixedassets.ui.screens.HomeScreen
+import mw.ac.must.fixedassets.ui.screens.ManageUsersScreen
 import mw.ac.must.fixedassets.ui.screens.RegisterDetailsScreen
 import mw.ac.must.fixedassets.ui.screens.RegisterScanScreen
 import mw.ac.must.fixedassets.ui.screens.SignInScreen
+import mw.ac.must.fixedassets.ui.screens.UserFormScreen
 import mw.ac.must.fixedassets.ui.screens.WelcomeScreen
 import mw.ac.must.fixedassets.ui.theme.FixedAssetTheme
 
@@ -36,7 +40,7 @@ import mw.ac.must.fixedassets.ui.theme.FixedAssetTheme
 private const val W = 390
 private const val H = 844
 
-private val sampleUser = StaffUser(staffId = "MUST001", name = "Tamani Chinyengo")
+private val sampleUser = StaffUser(staffId = "MUST001", name = "Tamani Chinyengo", role = Role.Admin)
 
 private fun sampleDraft() = RegisterDraft().apply {
     selectCategory("ICT Equipment")
@@ -60,7 +64,7 @@ private fun WelcomePreview() {
 @Preview(name = "2 · Sign in", widthDp = W, heightDp = H, showBackground = true)
 @Composable
 private fun SignInPreview() {
-    FixedAssetTheme { SignInScreen(onSignIn = { _, _ -> false }) }
+    FixedAssetTheme { SignInScreen(onSignIn = { _, _ -> null }) }
 }
 
 @Preview(name = "3 · Home", widthDp = W, heightDp = H, showBackground = true)
@@ -176,5 +180,29 @@ private fun ScannerSheetPreview(tone: FrameTone, title: String, sheet: @Composab
         ) {
             SheetHost(sheet = Unit, onDismiss = {}) { sheet() }
         }
+    }
+}
+
+@Preview(name = "Admin · Manage users", widthDp = W, heightDp = H, showBackground = true)
+@Composable
+private fun ManageUsersPreview() {
+    FixedAssetTheme {
+        ManageUsersScreen(accounts = SampleData.staff, currentStaffId = "MUST001", onBack = {}, onAdd = {}, onOpen = {})
+    }
+}
+
+@Preview(name = "Admin · Add user", widthDp = W, heightDp = H, showBackground = true)
+@Composable
+private fun AddUserPreview() {
+    FixedAssetTheme {
+        UserFormScreen(draft = UserDraft().apply { startNew() }, isEditingSelf = false, onBack = {}, onSave = {})
+    }
+}
+
+@Preview(name = "Admin · Edit user", widthDp = W, heightDp = H, showBackground = true)
+@Composable
+private fun EditUserPreview() {
+    FixedAssetTheme {
+        UserFormScreen(draft = UserDraft().apply { startEdit(SampleData.staff[1]) }, isEditingSelf = false, onBack = {}, onSave = {})
     }
 }

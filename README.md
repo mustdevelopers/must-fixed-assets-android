@@ -32,7 +32,8 @@ It's the mobile companion to the university's Laravel facilities-management syst
 - **Audit an asset:** see its category, location, department, custodian, serial number, tag, purchase date and cost (MWK) when known, when it was registered and by whom, and when it was last audited. One tap records it as present today.
 - **Register an asset:** a validated form, then a tag scan. The app refuses a tag that's already linked to another asset. There's no name field: a new asset is named after its sub-category (or category), e.g. "Laptop".
 - **Clear outcomes:** "Item not found", "Tag already in use" and "Tag captured" sheets, plus confirmation messages after an audit or registration.
-- **Staff sign-in** with a staff ID and password. Home greets the signed-in user by first name.
+- **Staff sign-in** with a staff ID and password. Home greets the signed-in user by first name. A turned-off account gets a clear "This account has been turned off" message.
+- **Admin side (user accounts):** users with the **Admin** role see a **Manage users** card on Home. There they can list everyone who can sign in, create new accounts (full name, staff ID, password, role), and edit existing ones: change the name or role, set a new password, or turn an account off. Admins can't demote or turn off their own account, and staff IDs must be unique.
 - **MUST branding:** the university crest as the phone app icon and on the Welcome and Sign In screens, and MUST's official green, navy, red and grey throughout (see [MUST colours](#must-colours)).
 - **Accessible:** screen-reader labels and headings, layouts that scroll on small screens and with large system fonts, portrait only.
 
@@ -42,19 +43,24 @@ It's the mobile companion to the university's Laravel facilities-management syst
 Welcome ──► Sign In ──► Home ──┬──► Audit scan ──► Asset found ──► (Confirm present)
                                │          └──► Item not found / Enter code
                                │
-                               └──► Register: Details ──► Scan tag ──► Tag captured ──► (Register) ──► Home
-                                                               └──► Tag already in use / Enter code
+                               ├──► Register: Details ──► Scan tag ──► Tag captured ──► (Register) ──► Home
+                               │                               └──► Tag already in use / Enter code
+                               │
+                               └──► Manage users (admins only) ──┬──► Add user ──► (Create account)
+                                                                 └──► Edit user ──► (Save changes)
 ```
 
 | Screen | File | What it does |
 |---|---|---|
 | Welcome | `ui/screens/WelcomeScreen.kt` | Hero photo, MUST crest and app name, what the app does, "Sign in to get started". |
 | Sign In | `ui/screens/SignInScreen.kt` | MUST crest, staff ID and password, inline errors, show/hide password. |
-| Home | `ui/screens/HomeScreen.kt` | "Hi *first name*, what are you doing today?", **Audit** and **Register** cards, sign out. |
+| Home | `ui/screens/HomeScreen.kt` | "Hi *first name*, what are you doing today?", **Audit** and **Register** cards, a **Manage users** card for admins, sign out. |
 | Audit scan | `ui/screens/AuditScanScreen.kt` | Camera scanner. Looks the code up on the register; "Item not found" sheet if there's no match. |
 | Asset found | `ui/screens/AssetFoundScreen.kt` | The asset's full record and audit status ("Never audited", "Audited today", "Audited *date*"); "Confirm asset is present". |
 | Register: details | `ui/screens/RegisterDetailsScreen.kt` | Asset (category, sub-category, serial number, condition), Location (MUST campus, building, room) and Ownership (department, custodian) sections; required fields are checked when you press "Next: scan barcode". |
 | Register: scan tag | `ui/screens/RegisterScanScreen.kt` | Scans the new tag; shows a summary to confirm, or "Tag already in use". |
+| Manage users (admin) | `ui/screens/ManageUsersScreen.kt` | Everyone who can sign in, admins first: name, staff ID, Admin/Staff and "Turned off" labels. Tap a person to edit; "Add user" at the bottom. |
+| Add / Edit user (admin) | `ui/screens/UserFormScreen.kt` | Full name, staff ID (fixed once created), password (optional when editing: blank keeps the current one), role (Staff or Admin) and, when editing, a "Can sign in" switch. |
 
 The Android back button goes back one screen, or closes an open sheet first.
 
@@ -105,9 +111,14 @@ On Windows use `gradlew.bat`. If Gradle can't find Java, point `JAVA_HOME` at An
 
 ## Sample login and test data
 
-**Login:** staff ID `MUST001`, password `audit123` (Tamani Chinyengo).
+**Logins:**
 
-These are prototype values in `data/SampleData.kt`, not real accounts.
+| Staff ID | Password | Name | Role |
+|---|---|---|---|
+| `MUST001` | `audit123` | Tamani Chinyengo | Admin (sees **Manage users**) |
+| `MUST002` | `staff123` | Chikondi Banda | Staff |
+
+These are prototype values in `data/SampleData.kt`, not real accounts. Accounts an admin creates in the app are kept in memory only, so they're gone when the app is closed.
 
 **Assets on the sample register:**
 
@@ -144,10 +155,11 @@ app/src/main/
 │   ├── MainActivity.kt              Edge-to-edge entry point; hosts the Compose app
 │   ├── AppViewModel.kt              Screens, back stack, signed-in user, audit/register actions
 │   ├── data/
-│   │   ├── Models.kt                StaffUser, Asset
+│   │   ├── Models.kt                Role, StaffUser, StaffAccount, Asset
 │   │   ├── Repositories.kt          AssetRepository + AuthService interfaces and in-memory versions
 │   │   ├── RegisterDraft.kt         Register form state and validation
-│   │   └── SampleData.kt            Sample login, assets, categories, sites, departments
+│   │   ├── UserDraft.kt             Admin "Add / Edit user" form state and validation
+│   │   └── SampleData.kt            Sample logins, assets, categories, sites, departments
 │   └── ui/
 │       ├── FixedAssetApp.kt         Picks the screen for the current state; snackbar; back handling
 │       ├── Formats.kt               Dates ("20 Nov 2026") and money ("MWK 1,250,000")
@@ -171,20 +183,21 @@ app/src/main/
 
 - **Navigation** is a simple back stack in `AppViewModel` (a list of `Screen` objects) rather than the Navigation library. `navigate()` pushes, `back()` pops, `resetTo()` clears (used after sign-in, sign-out and registering). `FixedAssetApp` cross-fades between screens.
 - **Data access** goes through two interfaces in `data/Repositories.kt`:
-  - `AuthService.signIn(staffId, password)` returns a `StaffUser` or `null`.
+  - `AuthService`: `signIn(staffId, password)` returns `Success(user)`, `WrongCredentials` or `Disabled`; `accounts`, `find(staffId)`, `create(account)` and `update(account)` back the admin screens.
   - `AssetRepository`: `assets`, `find(code)`, `add(asset)`, `markAudited(tag, date, by)`.
 
   The screens only talk to `AppViewModel`, which only talks to these interfaces, so swapping the sample implementations for real ones doesn't touch the UI.
 - **Tag codes** are compared trimmed and upper-cased, so `fa-000118` matches `FA-000118`.
 - **Scanning:** `CameraBarcodeScanner` runs ML Kit on each camera frame (keeping only the latest frame) and reports a decoded code once. The same code isn't reported again within 2 seconds, so a "not found" result doesn't loop.
 - **The register form** (`RegisterDraft`) lives in the ViewModel, so it survives going to the scanner and back. Choosing a new category clears the sub-category; choosing a new site clears the building. Errors only show after the first "Next" press.
+- **Roles:** every `StaffUser` is `Staff` or `Admin`. The Manage users card only shows for admins, and `AppViewModel` checks the role again before opening the admin screens or saving an account. Staff IDs are compared trimmed and upper-cased, like tag codes.
 - **Auditing** sets `lastAuditedOn` to today and `lastAuditedBy` to the signed-in user. **Registering** stamps `registeredOn` and `registeredBy` the same way.
 
 ## Connecting to the Laravel backend
 
 The app is designed to plug into the facilities-management Laravel system. To go live:
 
-1. Write an `AuthService` that calls the backend's login endpoint (and keeps the token securely).
+1. Write an `AuthService` that calls the backend's login endpoint (and keeps the token securely), plus its user-management endpoints for the admin screens. The backend must hash passwords and enforce the admin role itself; the prototype keeps passwords in memory in plain text.
 2. Write an `AssetRepository` that reads and writes assets through the API: lookup by tag, create, record audit.
 3. Load the dropdown lists (categories → `asset_category`, sites/buildings/rooms, departments) from the API instead of `SampleData`.
 4. Pass the new implementations into `AppViewModel(repository = …, auth = …)`.
@@ -225,19 +238,25 @@ Text on green buttons is MUST navy rather than white: white on `#55B166` is too 
 
 ## Current status
 
-**Working:** every screen and flow above, live camera scanning, manual entry, validation, MUST branding.
+**Working:** every screen and flow above, live camera scanning, manual entry, validation, MUST branding, admin user management (create, edit, change role, reset password, turn off), unit tests for the account rules (`app/src/test/.../UserAccountsTest.kt`).
 
 **Not done yet:**
 
-- Real login and asset data from the Laravel API (sample data in memory only, so nothing is saved between launches).
+- Real login and asset data from the Laravel API (sample data in memory only, so nothing is saved between launches, including accounts an admin creates).
 - Offline storage and sync.
 - Dark mode.
-- Automated tests (only the Android Studio template test exists).
+- UI tests, and unit tests beyond user accounts.
 - Release signing and a Play Store / internal distribution build.
 
 ## Changelog
 
 Newest first. This section is updated every time the project changes.
+
+### 2026-11-25
+- **Admin side for user accounts:** accounts now have a role, Staff or Admin. Admins get a new **Manage users** card on **Home**, which opens a list of everyone who can sign in. From there an admin can **Add user** (full name, staff ID, password, role) or tap a person to **Edit user**: change their name or role, set a new password, or turn their account off. Admins can't demote or turn off their own account, and a staff ID can't be used twice.
+- **Sign In:** a turned-off account now gets "This account has been turned off. Contact the asset office." instead of the wrong-password message.
+- **Sample accounts:** `MUST001` (Tamani Chinyengo) is now an admin. Added `MUST002` / `staff123` (Chikondi Banda) as a regular staff account.
+- Added unit tests for the account rules (creating, duplicate staff IDs, turning accounts off, admins locking themselves out, staff blocked from the admin screens).
 
 ### 2026-11-20
 - **Scan asset tag (Register):** removed the "Prototype: choose which tag is in front of the camera" tag picker, and tapping the viewfinder no longer fakes a scan. Only the live camera and "Enter code manually" remain, same as the Audit scanner.

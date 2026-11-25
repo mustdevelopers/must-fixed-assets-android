@@ -8,9 +8,19 @@ import java.time.LocalDate
  */
 object SampleData {
 
-    /** Prototype login: staff ID MUST001, password audit123. */
-    val staff: List<Pair<String, Pair<String, StaffUser>>> = listOf(
-        "MUST001" to ("audit123" to StaffUser(staffId = "MUST001", name = "Tamani Chinyengo")),
+    /**
+     * Prototype logins. MUST001 / audit123 is an admin (can manage users);
+     * MUST002 / staff123 is a regular staff account.
+     */
+    val staff: List<StaffAccount> = listOf(
+        StaffAccount(
+            user = StaffUser(staffId = "MUST001", name = "Tamani Chinyengo", role = Role.Admin),
+            password = "audit123",
+        ),
+        StaffAccount(
+            user = StaffUser(staffId = "MUST002", name = "Chikondi Banda", role = Role.Staff),
+            password = "staff123",
+        ),
     )
 
     /** Category -> sub-categories (asset_category, parent_id = NULL for categories). */
