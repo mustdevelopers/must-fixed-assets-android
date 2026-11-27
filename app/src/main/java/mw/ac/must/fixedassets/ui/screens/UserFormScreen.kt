@@ -72,6 +72,7 @@ fun UserFormScreen(
     isEditingSelf: Boolean,
     onBack: () -> Unit,
     onSave: () -> Unit,
+    saving: Boolean = false,
 ) {
     SystemBarIcons(darkIcons = true)
     val show = draft.showErrors
@@ -90,7 +91,7 @@ fun UserFormScreen(
                 .background(Color.White)
                 .statusBarsPadding(),
         ) {
-            AppTopBar(title = if (draft.isNew) "Add user" else "Edit user", onBack = onBack)
+            AppTopBar(title = if (draft.isNew) "Add user" else "Edit user", onBack = { if (!saving) onBack() })
             HorizontalDivider(thickness = 1.dp, color = AppColors.Border)
         }
 
@@ -105,7 +106,7 @@ fun UserFormScreen(
                 LabeledField(label = "Full name", required = true, error = draft.nameError.takeIf { show }) {
                     AppTextField(
                         value = draft.name,
-                        onValueChange = { draft.name = it },
+                        onValueChange = { draft.name = it.take(100) },
                         placeholder = "e.g. Chikondi Banda",
                         isError = show && draft.nameError != null,
                         keyboardOptions = KeyboardOptions(
@@ -122,7 +123,7 @@ fun UserFormScreen(
                             value = draft.staffId,
                             // Don't change the case while typing: rewriting the text mid-composition
                             // makes some keyboards drop letters. It's upper-cased when saved.
-                            onValueChange = { draft.staffId = it },
+                            onValueChange = { draft.staffId = it.take(32) },
                             placeholder = "e.g. MUST003",
                             mono = true,
                             isError = show && draft.staffIdError != null,
@@ -153,7 +154,7 @@ fun UserFormScreen(
                 ) {
                     AppTextField(
                         value = draft.password,
-                        onValueChange = { draft.password = it },
+                        onValueChange = { draft.password = it.take(UserDraft.MAX_PASSWORD) },
                         placeholder = if (draft.isNew) "At least ${UserDraft.MIN_PASSWORD} characters" else "Leave blank to keep the current one",
                         isError = show && draft.passwordError != null,
                         visualTransformation = if (showPassword) VisualTransformation.None else PasswordVisualTransformation(),
@@ -230,6 +231,7 @@ fun UserFormScreen(
                     onSave()
                 },
                 leadingIcon = if (draft.isNew) AppIcons.UserPlus else null,
+                loading = saving,
                 modifier = Modifier
                     .navigationBarsPadding()
                     .padding(20.dp),

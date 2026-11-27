@@ -42,6 +42,7 @@ fun CodeEntrySheet(
     confirmLabel: String,
     onCancel: () -> Unit,
     onSubmit: (String) -> Unit,
+    busy: Boolean = false,
 ) {
     var code by rememberSaveable { mutableStateOf("") }
     val focusRequester = remember { FocusRequester() }
@@ -53,7 +54,8 @@ fun CodeEntrySheet(
     Spacer(Modifier.height(20.dp))
     AppTextField(
         value = code,
-        onValueChange = { code = it.uppercase() },
+        // Don't change the case while typing (some keyboards then drop letters); lookups upper-case it.
+        onValueChange = { code = it.take(64) },
         modifier = Modifier.focusRequester(focusRequester),
         placeholder = placeholder,
         mono = true,
@@ -62,7 +64,7 @@ fun CodeEntrySheet(
             keyboardType = KeyboardType.Ascii,
             imeAction = ImeAction.Done,
         ),
-        keyboardActions = KeyboardActions(onDone = { if (code.isNotBlank()) onSubmit(code) }),
+        keyboardActions = KeyboardActions(onDone = { if (code.isNotBlank() && !busy) onSubmit(code) }),
     )
     Spacer(Modifier.height(20.dp))
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -72,6 +74,7 @@ fun CodeEntrySheet(
             onClick = { onSubmit(code) },
             modifier = Modifier.weight(1f),
             enabled = code.isNotBlank(),
+            loading = busy,
         )
     }
 }
@@ -85,6 +88,7 @@ fun ProblemSheet(
     onPrimary: () -> Unit,
     secondaryLabel: String,
     onSecondary: () -> Unit,
+    busy: Boolean = false,
 ) {
     IconBadge(icon = AppIcons.SearchX, background = AppColors.DangerSoft, tint = AppColors.Danger)
     Spacer(Modifier.height(16.dp))
@@ -92,7 +96,7 @@ fun ProblemSheet(
     Spacer(Modifier.height(8.dp))
     Text(message, fontSize = 16.sp, lineHeight = 23.sp, color = AppColors.InkSecondary)
     Spacer(Modifier.height(24.dp))
-    PrimaryButton(text = primaryLabel, onClick = onPrimary)
+    PrimaryButton(text = primaryLabel, onClick = onPrimary, loading = busy)
     Spacer(Modifier.height(12.dp))
     OutlineActionButton(text = secondaryLabel, onClick = onSecondary)
 }
@@ -104,6 +108,7 @@ fun CapturedSheet(
     rows: List<DetailRow>,
     onConfirm: () -> Unit,
     onScanAgain: () -> Unit,
+    busy: Boolean = false,
 ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         IconBadge(icon = AppIcons.Barcode, background = AppColors.PrimarySoft, tint = AppColors.PrimaryText)
@@ -118,7 +123,7 @@ fun CapturedSheet(
     Spacer(Modifier.height(14.dp))
     DetailCard(rows = rows, bordered = true)
     Spacer(Modifier.height(24.dp))
-    PrimaryButton(text = "Confirm & register", onClick = onConfirm)
+    PrimaryButton(text = "Confirm & register", onClick = onConfirm, loading = busy)
     Spacer(Modifier.height(12.dp))
     OutlineActionButton(text = "Scan again", onClick = onScanAgain)
 }

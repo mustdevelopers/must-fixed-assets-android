@@ -50,22 +50,27 @@ import mw.ac.must.fixedassets.ui.icons.AppIcons
 import mw.ac.must.fixedassets.ui.theme.AppColors
 
 @Composable
-fun SignInScreen(onSignIn: (staffId: String, password: String) -> String?) {
+fun SignInScreen(
+    error: String?,
+    busy: Boolean,
+    onSignIn: (staffId: String, password: String) -> Unit,
+    onEdit: () -> Unit = {},
+) {
     SystemBarIcons(darkIcons = true)
     var staffId by rememberSaveable { mutableStateOf("") }
-    var password by rememberSaveable { mutableStateOf("") }
+    // Not rememberSaveable: the password must never be written into Android's saved screen state.
+    var password by remember { mutableStateOf("") }
     var showPassword by remember { mutableStateOf(false) }
     var attempted by remember { mutableStateOf(false) }
-    var error by remember { mutableStateOf<String?>(null) }
     val failed = error != null
     val focusManager = LocalFocusManager.current
 
     fun submit() {
+        if (busy) return
         attempted = true
-        error = null
         if (staffId.isBlank() || password.isBlank()) return
         focusManager.clearFocus()
-        error = onSignIn(staffId, password)
+        onSignIn(staffId, password)
     }
 
     Column(
@@ -113,8 +118,8 @@ fun SignInScreen(onSignIn: (staffId: String, password: String) -> String?) {
                 AppTextField(
                     value = staffId,
                     onValueChange = {
-                        staffId = it
-                        error = null
+                        staffId = it.take(32)
+                        onEdit()
                     },
                     isError = (attempted && staffId.isBlank()) || failed,
                     keyboardOptions = KeyboardOptions(
@@ -133,8 +138,8 @@ fun SignInScreen(onSignIn: (staffId: String, password: String) -> String?) {
                 AppTextField(
                     value = password,
                     onValueChange = {
-                        password = it
-                        error = null
+                        password = it.take(128)
+                        onEdit()
                     },
                     isError = (attempted && password.isBlank()) || failed,
                     visualTransformation = if (showPassword) VisualTransformation.None else PasswordVisualTransformation(),
@@ -159,7 +164,8 @@ fun SignInScreen(onSignIn: (staffId: String, password: String) -> String?) {
             Spacer(Modifier.height(24.dp))
         }
 
-        PrimaryButton(text = "Sign in", onClick = { submit() })
+        // Top padding keeps a gap above the button when the keyboard pushes it up under the fields.
+        PrimaryButton(text = "Sign in", onClick = { submit() }, loading = busy, modifier = Modifier.padding(top = 12.dp))
         Text(
             "Trouble signing in? Contact the asset office.",
             color = AppColors.InkSecondary,

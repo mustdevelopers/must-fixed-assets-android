@@ -31,6 +31,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
@@ -55,6 +56,8 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.VisualTransformation
@@ -91,7 +94,7 @@ fun SystemBarIcons(darkIcons: Boolean) {
     }
 }
 
-private tailrec fun Context.findActivity(): Activity? = when (this) {
+internal tailrec fun Context.findActivity(): Activity? = when (this) {
     is Activity -> this
     is ContextWrapper -> baseContext.findActivity()
     else -> null
@@ -126,9 +129,11 @@ fun PrimaryButton(
     enabled: Boolean = true,
     leadingIcon: ImageVector? = null,
     trailingIcon: ImageVector? = null,
+    /** Shows a spinner and ignores taps, e.g. while saving to the server. */
+    loading: Boolean = false,
 ) {
     Button(
-        onClick = onClick,
+        onClick = { if (!loading) onClick() },
         enabled = enabled,
         modifier = modifier
             .fillMaxWidth()
@@ -142,7 +147,17 @@ fun PrimaryButton(
         ),
         contentPadding = PaddingValues(horizontal = 16.dp),
     ) {
-        ButtonContent(text, leadingIcon, trailingIcon)
+        if (loading) {
+            CircularProgressIndicator(
+                color = AppColors.OnPrimary,
+                strokeWidth = 2.5.dp,
+                modifier = Modifier
+                    .size(22.dp)
+                    .semantics { contentDescription = "$text, in progress" },
+            )
+        } else {
+            ButtonContent(text, leadingIcon, trailingIcon)
+        }
     }
 }
 

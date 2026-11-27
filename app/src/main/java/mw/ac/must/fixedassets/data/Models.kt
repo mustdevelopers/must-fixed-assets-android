@@ -23,17 +23,58 @@ data class StaffUser(
 }
 
 /**
- * A login on the app. The password is kept in memory for the prototype only;
- * the Laravel API will store hashed passwords and the app will never see them.
+ * A login on the app, as an admin sees it. Never holds a password: passwords only travel
+ * one way (app → server) in an [AccountRequest], and the server stores them hashed.
  */
 data class StaffAccount(
     val user: StaffUser,
-    val password: String,
     val active: Boolean = true,
     val createdOn: LocalDate? = null,
     val createdBy: String? = null,
 ) {
     val staffId: String get() = user.staffId
+}
+
+/** What the admin's Add / Edit user form sends. [password] is null when editing and left blank. */
+data class AccountRequest(
+    val staffId: String,
+    val name: String,
+    val role: Role,
+    val active: Boolean,
+    val password: String?,
+) {
+    override fun toString(): String =
+        "AccountRequest(staffId=$staffId, name=$name, role=$role, active=$active, password=${if (password == null) "null" else "***"})"
+}
+
+/** The dropdown lists on the Register form. Comes from the server when connected. */
+data class Lookups(
+    /** Category -> sub-categories. */
+    val categories: Map<String, List<String>>,
+    /** Campus -> buildings. An empty list means "type the building name". */
+    val sites: Map<String, List<String>>,
+    val departments: List<String>,
+    val conditions: List<String>,
+)
+
+/** Result of looking up a scanned or typed asset tag. */
+sealed interface Lookup {
+    data class Found(val asset: Asset) : Lookup
+    data class NotFound(val code: String) : Lookup
+    data class Failed(val code: String, val message: String) : Lookup
+}
+
+/** Asset tag rules shared by scanning, manual entry and the server calls. */
+object AssetCodes {
+    const val MAX_LENGTH = 64
+    private val ALLOWED = Regex("[A-Z0-9][A-Z0-9 ._/-]*")
+
+    /** Trimmed, upper-cased tag, or null if it can't be an asset tag (empty, too long, odd characters). */
+    fun normalize(raw: String): String? {
+        val clean = raw.trim().uppercase()
+        if (clean.isEmpty() || clean.length > MAX_LENGTH) return null
+        return clean.takeIf { ALLOWED.matches(it) }
+    }
 }
 
 data class Asset(

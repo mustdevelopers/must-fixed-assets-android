@@ -77,7 +77,7 @@ The Android back button goes back one screen, or closes an open sheet first.
 | SDK levels | `minSdk` 26 (Android 8.0), `targetSdk` / `compileSdk` 37 |
 | Package | `mw.ac.must.fixedassets` |
 
-Permissions: **CAMERA** only, asked the first time a scanner opens. The camera is marked optional, so the app installs on devices without one (manual entry still works).
+Permissions: **CAMERA** (asked the first time a scanner opens) and **INTERNET** (to reach the web app's API). The camera is marked optional, so the app installs on devices without one (manual entry still works).
 
 ## Getting started
 
@@ -155,8 +155,12 @@ app/src/main/
 │   ├── MainActivity.kt              Edge-to-edge entry point; hosts the Compose app
 │   ├── AppViewModel.kt              Screens, back stack, signed-in user, audit/register actions
 │   ├── data/
-│   │   ├── Models.kt                Role, StaffUser, StaffAccount, Asset
-│   │   ├── Repositories.kt          AssetRepository + AuthService interfaces and in-memory versions
+│   │   ├── Models.kt                Role, StaffUser, StaffAccount, AccountRequest, Asset, Lookups, AssetCodes
+│   │   ├── Repositories.kt          AssetRepository + AuthService interfaces, AppError, in-memory versions
+│   │   ├── AppServices.kt           Picks sample data or the server (must.apiBaseUrl)
+│   │   ├── api/ApiClient.kt         HTTPS JSON client for the web app's API (Sanctum token)
+│   │   ├── api/ApiServices.kt       API versions of AssetRepository and AuthService
+│   │   ├── api/TokenStore.kt        Session token encrypted with an Android Keystore key
 │   │   ├── RegisterDraft.kt         Register form state and validation
 │   │   ├── UserDraft.kt             Admin "Add / Edit user" form state and validation
 │   │   └── SampleData.kt            Sample logins, assets, categories, sites, departments
@@ -195,13 +199,47 @@ app/src/main/
 
 ## Connecting to the Laravel backend
 
-The app is designed to plug into the facilities-management Laravel system. To go live:
+The app never talks to the database directly (that would put database passwords on every phone). It reads and writes the shared fixed asset database **through the web app's API**, the same database the web app uses. The client code is ready (`data/api/`); the web app needs to provide the endpoints below.
 
-1. Write an `AuthService` that calls the backend's login endpoint (and keeps the token securely), plus its user-management endpoints for the admin screens. The backend must hash passwords and enforce the admin role itself; the prototype keeps passwords in memory in plain text.
-2. Write an `AssetRepository` that reads and writes assets through the API: lookup by tag, create, record audit.
-3. Load the dropdown lists (categories → `asset_category`, sites/buildings/rooms, departments) from the API instead of `SampleData`.
-4. Pass the new implementations into `AppViewModel(repository = …, auth = …)`.
-5. Add the `INTERNET` permission to the manifest, plus loading and offline/error states on the screens.
+### Switching the app to the server
+
+Add the API address to `local.properties` (not committed) and rebuild:
+
+```
+must.apiBaseUrl=https://assets.must.ac.mw
+```
+
+Leave it out to run on the built-in sample data. Release builds only accept `https://`; debug builds also accept `http://` so you can point the app at a Laravel dev server on your PC (for example `http://192.168.1.20:8000`).
+
+### API the web app must provide
+
+All routes are under `/api/mobile`, return JSON, and (apart from login) need `Authorization: Bearer <token>` from **Laravel Sanctum** (already installed in facilities-management). Results may be wrapped in `{"data": …}`.
+
+| Method & path | Body | Returns |
+|---|---|---|
+| `POST /api/mobile/login` | `staff_id`, `password`, `device_name` | `{token, user}`. 401/422 wrong details, 403 account turned off, 429 too many tries |
+| `POST /api/mobile/logout` | | Revokes the token |
+| `GET /api/mobile/me` | | `{user}` (used to restore a saved session) |
+| `GET /api/mobile/lookups` | | `{categories: {name: [sub-categories]}, sites: {campus: [buildings]}, departments: [], conditions: []}` |
+| `GET /api/mobile/assets/{tag}` | | `{asset}` or 404 |
+| `POST /api/mobile/assets` | `tag`, `category`, `subcategory`, `serial_number`, `condition`, `site`, `building`, `room`, `department`, `custodian` | 201 `{asset}`; 409 if the tag is taken |
+| `POST /api/mobile/assets/{tag}/audits` | | `{asset}` with `last_audited_on` / `last_audited_by` set by the server |
+| `GET /api/mobile/users` | | `[user]` with `active`, `created_on`, `created_by` (admins only) |
+| `POST /api/mobile/users` | `staff_id`, `name`, `role` (`admin`/`staff`), `active`, `password` | 201 `{user}`; 409/422 if the staff ID is taken (admins only) |
+| `PATCH /api/mobile/users/{staff_id}` | `name`, `role`, `active`, optional `password` | `{user}` (admins only). Sent as POST with `_method=PATCH` |
+
+`user` = `{staff_id, name, role}`. `asset` = `{tag, name, category, subcategory, room, building, site, department, custodian, serial_number, condition, purchase_date, cost, registered_on, registered_by, last_audited_on, last_audited_by}`, dates as `YYYY-MM-DD`.
+
+### Security the server must enforce
+
+The app's own checks are for showing the right screens; the server is the real gatekeeper.
+
+- Hash passwords (Laravel does by default) and never return them.
+- Check the admin role on every `/users` route; stop admins demoting or turning off their own account.
+- Rate-limit `/login` (for example `throttle:5,1`) and refuse turned-off accounts.
+- Set `registered_by`, audit user and dates from the signed-in user on the server, not from the request.
+- Validate every field (lengths, allowed tags, known categories/sites).
+- Serve the API over HTTPS only, and give tokens an expiry (`sanctum.expiration`).
 
 ## Design system
 
@@ -238,11 +276,11 @@ Text on green buttons is MUST navy rather than white: white on `#55B166` is too 
 
 ## Current status
 
-**Working:** every screen and flow above, live camera scanning, manual entry, validation, MUST branding, admin user management (create, edit, change role, reset password, turn off), unit tests for the account rules (`app/src/test/.../UserAccountsTest.kt`).
+**Working:** API client for the shared database (switch on with `must.apiBaseUrl`), secure session storage, idle sign-out, sign-in lockout, every screen and flow above, live camera scanning, manual entry, validation, MUST branding, admin user management (create, edit, change role, reset password, turn off), unit tests for the account rules (`app/src/test/.../UserAccountsTest.kt`).
 
 **Not done yet:**
 
-- Real login and asset data from the Laravel API (sample data in memory only, so nothing is saved between launches, including accounts an admin creates).
+- The web app's `/api/mobile` endpoints (see "Connecting to the Laravel backend"). Until they exist the app runs on sample data in memory, so nothing is saved between launches.
 - Offline storage and sync.
 - Dark mode.
 - UI tests, and unit tests beyond user accounts.
@@ -253,6 +291,15 @@ Text on green buttons is MUST navy rather than white: white on `#55B166` is too 
 Newest first. This section is updated every time the project changes.
 
 ### 2026-11-27
+- **Ready to connect to the shared database:** the app can now read and write assets and user accounts through the web app's API (Laravel Sanctum tokens) instead of sample data. It switches over when `must.apiBaseUrl` is set in `local.properties`; until then it runs on sample data as before. The endpoints the web app needs are listed under "Connecting to the Laravel backend".
+- **Smoother with a server:** looking up a tag, registering, auditing, signing in and saving users now run in the background with a spinner on the button, so the screen never freezes while waiting. If the network is down, the scanners show "Couldn’t check this tag" with **Try again**.
+- **Double taps fixed:** tapping **Confirm & register**, **Confirm asset is present**, **Sign in** or **Create account** twice no longer saves twice.
+- **Enter code manually** (Audit and Register scanners): fixed letters going missing when typing in small letters.
+- **Camera:** if camera access was refused for good, the scanner now offers **Open Settings** instead of a button that did nothing, and starts the camera by itself when you come back with access allowed. The Register scanner now has the torch button too.
+- **Scanned values are checked:** only real tag codes (letters, numbers, dashes, up to 64 characters) are looked up; anything else, such as a website QR code, shows an explanation.
+- **Security:** the app signs you out after 15 minutes in the background; 5 wrong passwords lock sign-in for 30 seconds; the password is no longer kept in Android's saved screen state; the saved session is encrypted with a key in the phone's secure hardware (Android Keystore); Android backups and phone-to-phone transfers of app data are turned off; release builds only connect over HTTPS and ignore user-installed certificates; passwords are no longer stored with account records in the app; text fields have length limits.
+- **Add user:** passwords now need at least 8 characters.
+- **Sign In:** there is now a gap between the password box and the Sign in button when the keyboard is open.
 - **Ndata Campus buildings:** added **Clinic** and **Auditorium** to the Building list in the Register form (Location section).
 - **Add user:** fixed letters going missing from the Staff ID when it was typed in small letters (for example `must010` came out as `MST010`). The ID is now kept as typed and saved in capitals (`MUST010`).
 
