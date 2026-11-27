@@ -8,9 +8,18 @@ import java.time.LocalDate
  */
 object SampleData {
 
-    /** Prototype login: staff ID MUST001, password audit123. */
-    val staff: List<Pair<String, Pair<String, StaffUser>>> = listOf(
-        "MUST001" to ("audit123" to StaffUser(staffId = "MUST001", name = "Tamani Chinyengo")),
+    /**
+     * Prototype logins. MUST001 / audit123 is an admin (can manage users);
+     * MUST002 / staff123 is a regular staff account. Not used when the app is connected to the server.
+     */
+    val staffAccounts: List<StaffAccount> = listOf(
+        StaffAccount(user = StaffUser(staffId = "MUST001", name = "Tamani Chinyengo", role = Role.Admin)),
+        StaffAccount(user = StaffUser(staffId = "MUST002", name = "Chikondi Banda", role = Role.Staff)),
+    )
+
+    val staffPasswords: Map<String, String> = mapOf(
+        "MUST001" to "audit123",
+        "MUST002" to "staff123",
     )
 
     /** Category -> sub-categories (asset_category, parent_id = NULL for categories). */
@@ -31,6 +40,8 @@ object SampleData {
             "Administration Block",
             "Library",
             "Cafeteria",
+            "Clinic",
+            "Auditorium",
             "Classes Block A",
             "Classes Block B",
             "Classes Block C",
@@ -60,6 +71,8 @@ object SampleData {
     )
 
     val conditions: List<String> = listOf("New", "Good", "Fair", "Poor")
+
+    val lookups: Lookups get() = Lookups(categories, sites, departments, conditions)
 
     val assets: List<Asset> = listOf(
         Asset(

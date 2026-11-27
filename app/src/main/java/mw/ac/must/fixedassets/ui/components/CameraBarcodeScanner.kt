@@ -1,7 +1,10 @@
 package mw.ac.must.fixedassets.ui.components
 
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
+import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.camera.core.Camera
@@ -36,7 +39,10 @@ import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.google.mlkit.vision.barcode.BarcodeScanner
 import com.google.mlkit.vision.barcode.BarcodeScanning
@@ -67,18 +73,31 @@ fun CameraBarcodeScanner(
     }
 
     val context = LocalContext.current
-    var hasPermission by remember {
-        mutableStateOf(
-            ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) ==
-                PackageManager.PERMISSION_GRANTED
-        )
-    }
+    val lifecycleOwner = LocalLifecycleOwner.current
+    fun granted() = ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) ==
+        PackageManager.PERMISSION_GRANTED
+
+    var hasPermission by remember { mutableStateOf(granted()) }
     var askedOnce by remember { mutableStateOf(false) }
+    /** Android won't show the dialog again ("Don't ask again" or refused twice): send people to Settings. */
+    var blocked by remember { mutableStateOf(false) }
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
-    ) { granted ->
-        hasPermission = granted
+    ) { isGranted ->
+        hasPermission = isGranted
         askedOnce = true
+        val activity = context.findActivity()
+        blocked = !isGranted && activity != null &&
+            !ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.CAMERA)
+    }
+
+    // Coming back from Settings with access allowed: start the camera without another tap.
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME && !hasPermission && granted()) hasPermission = true
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
     LaunchedEffect(Unit) {
@@ -96,13 +115,27 @@ fun CameraBarcodeScanner(
                 modifier = Modifier.padding(24.dp),
             ) {
                 Text(
-                    text = if (askedOnce) "Camera access was not allowed. Allow it to scan asset tags."
-                    else "Camera access is needed to scan asset tags.",
+                    text = when {
+                        blocked -> "Camera access is turned off for this app. Turn it on in Settings to scan tags, or enter codes by hand."
+                        askedOnce -> "Camera access was not allowed. Allow it to scan asset tags."
+                        else -> "Camera access is needed to scan asset tags."
+                    },
                     color = Color.White,
                     textAlign = TextAlign.Center,
                 )
-                TextButton(onClick = { permissionLauncher.launch(Manifest.permission.CAMERA) }) {
-                    Text("Allow camera", color = Color.White)
+                TextButton(
+                    onClick = {
+                        if (blocked) {
+                            context.startActivity(
+                                Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
+                                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                            )
+                        } else {
+                            permissionLauncher.launch(Manifest.permission.CAMERA)
+                        }
+                    },
+                ) {
+                    Text(if (blocked) "Open Settings" else "Allow camera", color = Color.White)
                 }
             }
         }

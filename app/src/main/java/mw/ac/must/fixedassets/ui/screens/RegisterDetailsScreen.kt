@@ -27,7 +27,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import mw.ac.must.fixedassets.data.RegisterDraft
-import mw.ac.must.fixedassets.data.SampleData
+import mw.ac.must.fixedassets.data.Lookups
 import mw.ac.must.fixedassets.ui.components.AppTextField
 import mw.ac.must.fixedassets.ui.components.AppTopBar
 import mw.ac.must.fixedassets.ui.components.LabeledField
@@ -40,6 +40,7 @@ import mw.ac.must.fixedassets.ui.theme.AppColors
 @Composable
 fun RegisterDetailsScreen(
     draft: RegisterDraft,
+    lookups: Lookups,
     onBack: () -> Unit,
     onNext: () -> Unit,
 ) {
@@ -73,7 +74,7 @@ fun RegisterDetailsScreen(
                 LabeledField(label = "Category", required = true, error = draft.categoryError.takeIf { show }) {
                     SelectField(
                         value = draft.category,
-                        options = SampleData.categories.keys.toList(),
+                        options = lookups.categories.keys.toList(),
                         onSelect = { draft.selectCategory(it) },
                         isError = show && draft.categoryError != null,
                     )
@@ -81,7 +82,7 @@ fun RegisterDetailsScreen(
                 LabeledField(label = "Sub-category") {
                     SelectField(
                         value = draft.subcategory,
-                        options = SampleData.categories[draft.category].orEmpty(),
+                        options = lookups.categories[draft.category].orEmpty(),
                         onSelect = { draft.subcategory = it },
                         enabled = draft.category.isNotEmpty(),
                         placeholder = if (draft.category.isEmpty()) "Choose a category first" else "",
@@ -90,7 +91,7 @@ fun RegisterDetailsScreen(
                 LabeledField(label = "Serial number") {
                     AppTextField(
                         value = draft.serialNumber,
-                        onValueChange = { draft.serialNumber = it },
+                        onValueChange = { draft.serialNumber = it.take(64) },
                         placeholder = "As printed on the asset",
                         mono = true,
                         keyboardOptions = KeyboardOptions(
@@ -103,7 +104,7 @@ fun RegisterDetailsScreen(
                 LabeledField(label = "Condition") {
                     SelectField(
                         value = draft.condition,
-                        options = SampleData.conditions,
+                        options = lookups.conditions,
                         onSelect = { draft.condition = it },
                     )
                 }
@@ -113,18 +114,18 @@ fun RegisterDetailsScreen(
                 LabeledField(label = "Location / site", required = true, error = draft.siteError.takeIf { show }) {
                     SelectField(
                         value = draft.site,
-                        options = SampleData.sites.keys.toList(),
+                        options = lookups.sites.keys.toList(),
                         onSelect = { draft.selectSite(it) },
                         isError = show && draft.siteError != null,
                     )
                 }
                 LabeledField(label = "Building", required = true, error = draft.buildingError.takeIf { show }) {
-                    val buildings = SampleData.sites[draft.site].orEmpty()
+                    val buildings = lookups.sites[draft.site].orEmpty()
                     if (draft.site.isNotEmpty() && buildings.isEmpty()) {
                         // No building list for this campus yet: type it in.
                         AppTextField(
                             value = draft.building,
-                            onValueChange = { draft.building = it },
+                            onValueChange = { draft.building = it.take(100) },
                             placeholder = "Type the building name",
                             isError = show && draft.buildingError != null,
                             keyboardOptions = KeyboardOptions(
@@ -146,7 +147,7 @@ fun RegisterDetailsScreen(
                 LabeledField(label = "Floor / room") {
                     AppTextField(
                         value = draft.room,
-                        onValueChange = { draft.room = it },
+                        onValueChange = { draft.room = it.take(60) },
                         placeholder = "e.g. Floor 2 · Room 210",
                         keyboardOptions = KeyboardOptions(
                             capitalization = KeyboardCapitalization.Sentences,
@@ -160,7 +161,7 @@ fun RegisterDetailsScreen(
                 LabeledField(label = "Department", required = true, error = draft.departmentError.takeIf { show }) {
                     SelectField(
                         value = draft.department,
-                        options = SampleData.departments,
+                        options = lookups.departments,
                         onSelect = { draft.department = it },
                         isError = show && draft.departmentError != null,
                     )
@@ -168,7 +169,7 @@ fun RegisterDetailsScreen(
                 LabeledField(label = "Custodian") {
                     AppTextField(
                         value = draft.custodian,
-                        onValueChange = { draft.custodian = it },
+                        onValueChange = { draft.custodian = it.take(100) },
                         placeholder = "Person responsible",
                         keyboardOptions = KeyboardOptions(
                             capitalization = KeyboardCapitalization.Words,

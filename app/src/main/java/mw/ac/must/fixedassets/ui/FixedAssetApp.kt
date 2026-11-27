@@ -23,9 +23,11 @@ import mw.ac.must.fixedassets.Screen
 import mw.ac.must.fixedassets.ui.screens.AssetFoundScreen
 import mw.ac.must.fixedassets.ui.screens.AuditScanScreen
 import mw.ac.must.fixedassets.ui.screens.HomeScreen
+import mw.ac.must.fixedassets.ui.screens.ManageUsersScreen
 import mw.ac.must.fixedassets.ui.screens.RegisterDetailsScreen
 import mw.ac.must.fixedassets.ui.screens.RegisterScanScreen
 import mw.ac.must.fixedassets.ui.screens.SignInScreen
+import mw.ac.must.fixedassets.ui.screens.UserFormScreen
 import mw.ac.must.fixedassets.ui.screens.WelcomeScreen
 
 @Composable
@@ -39,7 +41,8 @@ fun FixedAssetApp(vm: AppViewModel) {
         }
     }
 
-    BackHandler(enabled = vm.canGoBack) { vm.back() }
+    // While saving, the back button waits so a save can't land on the wrong screen.
+    BackHandler(enabled = vm.canGoBack) { if (!vm.busy) vm.back() }
 
     Box(Modifier.fillMaxSize()) {
         AnimatedContent(
@@ -50,44 +53,67 @@ fun FixedAssetApp(vm: AppViewModel) {
             when (screen) {
                 Screen.Welcome -> WelcomeScreen(onGetStarted = { vm.navigate(Screen.SignIn) })
 
-                Screen.SignIn -> SignInScreen(onSignIn = { id, password -> vm.signIn(id, password) })
+                Screen.SignIn -> SignInScreen(
+                    error = vm.signInError,
+                    busy = vm.busy,
+                    onSignIn = { id, password -> vm.signIn(id, password) },
+                    onEdit = { vm.clearSignInError() },
+                )
 
                 Screen.Home -> HomeScreen(
                     user = vm.user,
                     onAudit = { vm.navigate(Screen.AuditScan) },
                     onRegister = { vm.navigate(Screen.RegisterDetails) },
                     onSignOut = { vm.signOut() },
+                    onManageUsers = { vm.openManageUsers() },
                 )
 
                 Screen.AuditScan -> AuditScanScreen(
-                    findAsset = { vm.findAsset(it) },
-                    onFound = { vm.navigate(Screen.AssetFound(it.tag)) },
+                    lookUp = { vm.lookUp(it) },
+                    onFound = { vm.showAsset(it) },
                     onBack = { vm.back() },
                 )
 
-                is Screen.AssetFound -> {
-                    val asset = vm.findAsset(screen.tag)
-                    if (asset != null) {
-                        AssetFoundScreen(
-                            asset = asset,
-                            onBack = { vm.back() },
-                            onHome = { vm.resetTo(Screen.Home) },
-                            onConfirmPresent = { vm.confirmPresent(asset.tag) },
-                        )
-                    }
-                }
+                is Screen.AssetFound -> AssetFoundScreen(
+                    asset = screen.asset,
+                    onBack = { vm.back() },
+                    onHome = { vm.resetTo(Screen.Home) },
+                    onConfirmPresent = { vm.confirmPresent(screen.asset) },
+                    saving = vm.busy,
+                )
 
                 Screen.RegisterDetails -> RegisterDetailsScreen(
                     draft = vm.draft,
+                    lookups = vm.lookups,
                     onBack = { vm.back() },
                     onNext = { vm.navigate(Screen.RegisterScan) },
                 )
 
                 Screen.RegisterScan -> RegisterScanScreen(
                     draft = vm.draft,
-                    findAsset = { vm.findAsset(it) },
+                    lookUp = { vm.lookUp(it) },
+                    saving = vm.busy,
                     onBack = { vm.back() },
-                    onConfirm = { tag -> vm.registerDraft(tag) },
+                    onConfirm = { tag, onTagTaken -> vm.registerDraft(tag) { onTagTaken() } },
+                )
+
+                Screen.ManageUsers -> ManageUsersScreen(
+                    accounts = vm.accounts,
+                    currentStaffId = vm.user?.staffId,
+                    loading = vm.accountsLoading,
+                    error = vm.accountsError,
+                    onRetry = { vm.refreshAccounts() },
+                    onBack = { vm.back() },
+                    onAdd = { vm.startNewUser() },
+                    onOpen = { vm.startEditUser(it) },
+                )
+
+                Screen.UserForm -> UserFormScreen(
+                    draft = vm.userDraft,
+                    isEditingSelf = vm.isEditingSelf,
+                    onBack = { vm.back() },
+                    onSave = { vm.saveUser() },
+                    saving = vm.busy,
                 )
             }
         }

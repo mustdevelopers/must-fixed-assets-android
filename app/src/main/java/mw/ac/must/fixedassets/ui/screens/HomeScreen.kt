@@ -41,6 +41,7 @@ fun HomeScreen(
     onAudit: () -> Unit,
     onRegister: () -> Unit,
     onSignOut: () -> Unit,
+    onManageUsers: () -> Unit = {},
 ) {
     SystemBarIcons(darkIcons = true)
 
@@ -112,6 +113,16 @@ fun HomeScreen(
                 subtitle = "Record a new asset and attach its barcode tag",
                 onClick = onRegister,
             )
+            if (user?.isAdmin == true) {
+                Spacer(Modifier.height(16.dp))
+                ActionCard(
+                    filled = false,
+                    icon = AppIcons.Users,
+                    title = "Manage users",
+                    subtitle = "Create accounts and login details for staff",
+                    onClick = onManageUsers,
+                )
+            }
             Spacer(Modifier.height(24.dp))
         }
     }

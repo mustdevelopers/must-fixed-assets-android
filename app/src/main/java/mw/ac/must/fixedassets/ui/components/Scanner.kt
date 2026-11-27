@@ -116,17 +116,16 @@ fun ScannerLayout(
                         stepLabel,
                         color = AppColors.ScannerMuted,
                         fontSize = 15.sp,
-                        modifier = Modifier.padding(end = 16.dp),
+                        modifier = Modifier.padding(end = 4.dp),
                     )
-                } else {
-                    IconButton(onClick = { torchOn = !torchOn }) {
-                        Icon(
-                            AppIcons.Zap,
-                            contentDescription = if (torchOn) "Turn torch off" else "Turn torch on",
-                            tint = if (torchOn) AppColors.TorchOn else Color.White,
-                            modifier = Modifier.size(24.dp),
-                        )
-                    }
+                }
+                IconButton(onClick = { torchOn = !torchOn }) {
+                    Icon(
+                        AppIcons.Zap,
+                        contentDescription = if (torchOn) "Turn torch off" else "Turn torch on",
+                        tint = if (torchOn) AppColors.TorchOn else Color.White,
+                        modifier = Modifier.size(24.dp),
+                    )
                 }
             }
 
@@ -145,7 +144,7 @@ fun ScannerLayout(
                 ScannerViewfinder(tone = tone)
                 Spacer(Modifier.height(36.dp))
                 Text(
-                    if (scanning) "Scanning…" else hint,
+                    if (scanning) "Looking up the tag…" else hint,
                     color = AppColors.ScannerText,
                     fontSize = 15.sp,
                     lineHeight = 21.sp,

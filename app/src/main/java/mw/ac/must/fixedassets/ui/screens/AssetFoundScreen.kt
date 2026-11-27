@@ -47,6 +47,7 @@ fun AssetFoundScreen(
     onBack: () -> Unit,
     onHome: () -> Unit,
     onConfirmPresent: () -> Unit,
+    saving: Boolean = false,
 ) {
     SystemBarIcons(darkIcons = true)
     val lastAudited = asset.lastAuditedOn
@@ -172,6 +173,7 @@ fun AssetFoundScreen(
                     onClick = onConfirmPresent,
                     enabled = !auditedToday,
                     leadingIcon = AppIcons.CircleCheck,
+                    loading = saving,
                 )
                 OutlineActionButton(
                     text = "Scan another asset",
