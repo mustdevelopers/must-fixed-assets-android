@@ -291,6 +291,7 @@ Text on green buttons is MUST navy rather than white: white on `#55B166` is too 
 Newest first. This section is updated every time the project changes.
 
 ### 2026-11-27
+- **Repository tidy-up (no change in the app):** the Kotlin build cache (`.kotlin/`) and Java crash logs (`hs_err_pid*.log`) are now ignored by git so they don't get committed by mistake.
 - **Ready to connect to the shared database:** the app can now read and write assets and user accounts through the web app's API (Laravel Sanctum tokens) instead of sample data. It switches over when `must.apiBaseUrl` is set in `local.properties`; until then it runs on sample data as before. The endpoints the web app needs are listed under "Connecting to the Laravel backend".
 - **Smoother with a server:** looking up a tag, registering, auditing, signing in and saving users now run in the background with a spinner on the button, so the screen never freezes while waiting. If the network is down, the scanners show "Couldn’t check this tag" with **Try again**.
 - **Double taps fixed:** tapping **Confirm & register**, **Confirm asset is present**, **Sign in** or **Create account** twice no longer saves twice.
