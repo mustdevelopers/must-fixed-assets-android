@@ -41,6 +41,8 @@ object SampleData {
             "Administration Block",
             "Library",
             "Cafeteria",
+            "Clinic",
+            "Auditorium",
             "Classes Block A",
             "Classes Block B",
             "Classes Block C",

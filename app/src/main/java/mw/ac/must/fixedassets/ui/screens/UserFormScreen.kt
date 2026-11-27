@@ -120,7 +120,9 @@ fun UserFormScreen(
                     LabeledField(label = "Staff ID", required = true, error = draft.staffIdError.takeIf { show }) {
                         AppTextField(
                             value = draft.staffId,
-                            onValueChange = { draft.staffId = it.uppercase() },
+                            // Don't change the case while typing: rewriting the text mid-composition
+                            // makes some keyboards drop letters. It's upper-cased when saved.
+                            onValueChange = { draft.staffId = it },
                             placeholder = "e.g. MUST003",
                             mono = true,
                             isError = show && draft.staffIdError != null,

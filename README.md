@@ -137,7 +137,7 @@ These are prototype values in `data/SampleData.kt`, not real accounts. Accounts 
 
 The sample data also lists the dropdown options: categories and sub-categories, departments, conditions (New, Good, Fair, Poor), and the MUST campuses for **Location / site**:
 
-- Ndata Campus – Thyolo, with buildings: Administration Block, Library, Cafeteria, Classes Blocks A–D, Workshop (Ceramics and Engineering), Residence Halls 1–8 and Chinese Camp Residence
+- Ndata Campus – Thyolo, with buildings: Administration Block, Library, Cafeteria, Clinic, Auditorium, Classes Blocks A–D, Workshop (Ceramics and Engineering), Residence Halls 1–8 and Chinese Camp Residence
 - BT City Campus – Blantyre
 - Chigumula Campus – Blantyre
 - Nathenje Campus – Lilongwe
@@ -251,6 +251,10 @@ Text on green buttons is MUST navy rather than white: white on `#55B166` is too 
 ## Changelog
 
 Newest first. This section is updated every time the project changes.
+
+### 2026-11-27
+- **Ndata Campus buildings:** added **Clinic** and **Auditorium** to the Building list in the Register form (Location section).
+- **Add user:** fixed letters going missing from the Staff ID when it was typed in small letters (for example `must010` came out as `MST010`). The ID is now kept as typed and saved in capitals (`MUST010`).
 
 ### 2026-11-25
 - **Admin side for user accounts:** accounts now have a role, Staff or Admin. Admins get a new **Manage users** card on **Home**, which opens a list of everyone who can sign in. From there an admin can **Add user** (full name, staff ID, password, role) or tap a person to **Edit user**: change their name or role, set a new password, or turn their account off. Admins can't demote or turn off their own account, and a staff ID can't be used twice.
